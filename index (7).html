@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Great+Vibes&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#2563eb;--ps:color-mix(in srgb,var(--p) 11%,transparent);--pd:color-mix(in srgb,var(--p) 78%,#000);--pl:color-mix(in srgb,var(--p) 60%,#fff);--bg:#f3f6fc;--card:#fff;--tx:#0f172a;--tx2:#334155;--mu:#64748b;--bd:#e2e8f0;--ok:#16a34a;--er:#dc2626;--wa:#d97706;--r:16px;--sb:#fff;--sh:0 1px 2px rgba(15,23,42,.04),0 10px 28px -10px rgba(15,23,42,.14)}
+body.dark{--bg:#0a111f;--card:#121b2e;--tx:#e8edf7;--tx2:#c3cde0;--mu:#8fa0ba;--bd:#223049;--sb:#0e1626;--sh:0 10px 30px -10px rgba(0,0,0,.7)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--p);text-decoration:none}
+svg.ic{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.ic.lg{width:28px;height:28px}svg.ic.sm{width:16px;height:16px}
+.hide{display:none!important}
+.mu{color:var(--mu)}.r{text-align:right}.c{text-align:center}.b6{font-weight:700}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.mt{margin-top:18px}.mt2{margin-top:10px}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.g23{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+/* boot + login */
+#boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:100}
+.spin{width:44px;height:44px;border-radius:50%;border:4px solid var(--ps);border-top-color:var(--p);animation:rot 0.8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+#login{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.lhero{position:relative;overflow:hidden;background:linear-gradient(145deg,var(--pd),var(--p) 55%,var(--pl));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.lhero h1{font-size:38px;font-weight:800;letter-spacing:-.5px;margin-top:46px}
+.lhero p{opacity:.85;max-width:420px;margin-top:10px}
+.blob{position:absolute;border-radius:50%;filter:blur(2px);background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),rgba(255,255,255,.04));animation:float 9s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-28px) translateX(12px) scale(1.06)}}
+.scene{perspective:1000px;width:200px;height:200px;margin-top:10px}
+.cube{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:spin 16s linear infinite}
+.cube div{position:absolute;inset:0;border-radius:26px;background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;box-shadow:inset 0 0 30px rgba(255,255,255,.18)}
+.cube svg{width:70px;height:70px;stroke:#fff;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.cube .f1{transform:translateZ(100px)}.cube .f2{transform:rotateY(90deg) translateZ(100px)}.cube .f3{transform:rotateY(180deg) translateZ(100px)}.cube .f4{transform:rotateY(-90deg) translateZ(100px)}.cube .f5{transform:rotateX(90deg) translateZ(100px)}.cube .f6{transform:rotateX(-90deg) translateZ(100px)}
+@keyframes spin{to{transform:rotateX(360deg) rotateY(360deg)}}
+.lform{display:grid;place-items:center;padding:30px}
+.lbox{width:min(420px,100%);animation:up .6s both}
+.lbox h2{font-size:28px;font-weight:800}
+.demo{background:#fef3c7;color:#92400e;border-radius:12px;padding:12px 14px;font-size:13px;margin:16px 0}
+.body-dark .demo{background:#3b2f0b}
+/* layout */
+#app{display:grid;grid-template-columns:288px 1fr;min-height:100vh}
+#side{background:var(--sb);border-right:1px solid var(--bd);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;z-index:30;transition:transform .3s}
+.brand{display:flex;gap:12px;align-items:center;padding:18px 20px;border-bottom:1px solid var(--bd)}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--p);color:#fff;display:grid;place-items:center;overflow:hidden;flex:none;box-shadow:0 10px 20px -8px var(--p)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.brand b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px}
+.brand small{color:var(--mu);font-size:12.5px}
+.nav{flex:1;overflow:auto;padding:14px;scrollbar-width:thin}
+.nav h6{font-size:11px;letter-spacing:.14em;color:var(--mu);padding:6px 14px 10px;font-weight:700}
+.ni{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;cursor:pointer;font-weight:600;color:var(--tx2);margin-bottom:3px;transition:.2s;user-select:none}
+.ni:hover{background:var(--ps);transform:translateX(3px)}
+.ni.on{background:var(--p);color:#fff;box-shadow:0 10px 20px -10px var(--p)}
+.ni .ch{margin-left:auto;transition:transform .25s;display:flex}
+.ng.open>.ni .ch{transform:rotate(90deg)}
+.ng.act>.ni:not(.on){background:var(--ps);color:var(--p)}
+.sub{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.ng.open>.sub{grid-template-rows:1fr}
+.sub>div{overflow:hidden;padding-left:14px}
+.si{display:block;padding:9px 12px 9px 16px;border-radius:10px;cursor:pointer;color:var(--tx2);font-weight:500;margin:2px 0;font-size:14px;border-left:2px solid var(--bd);transition:.2s}
+.si:hover{background:var(--ps);color:var(--p)}
+.si.on{background:var(--ps);color:var(--p);font-weight:700;border-left-color:var(--p)}
+.sfoot{border-top:1px solid var(--bd);padding:14px}
+.acy{background:var(--ps);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:12.5px}
+.acy b{display:block;font-size:13.5px}
+.usr{display:flex;align-items:center;gap:12px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+#main{min-width:0}
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;padding:14px 30px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+#top h2{font-size:21px;font-weight:800;line-height:1.1}
+#top small{color:var(--mu)}
+.qs{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:0 14px;width:300px;color:var(--mu)}
+.qs input{border:0;outline:0;background:none;padding:11px 0;width:100%}
+.ib{width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative;transition:.2s}
+.ib:hover{transform:translateY(-2px);color:var(--p)}
+.dot{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--er);border:2px solid var(--card)}
+#burger{display:none}
+#impbar{background:#fef3c7;color:#92400e;padding:10px 30px;display:flex;gap:12px;align-items:center;font-weight:600}
+#view{padding:26px 30px 60px;max-width:1560px}
+#view.enter>*{animation:up .5s both}
+#view.enter>*:nth-child(2){animation-delay:.05s}#view.enter>*:nth-child(3){animation-delay:.1s}#view.enter>*:nth-child(4){animation-delay:.15s}#view.enter>*:nth-child(5){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(10px)}}
+.stg>*{animation:up .5s both}.stg>*:nth-child(2){animation-delay:.07s}.stg>*:nth-child(3){animation-delay:.14s}.stg>*:nth-child(4){animation-delay:.21s}.stg>*:nth-child(5){animation-delay:.28s}.stg>*:nth-child(6){animation-delay:.35s}
+/* cards */
+.card{background:var(--card);border:1px solid var(--bd);border-radius:var(--r);box-shadow:var(--sh);padding:20px;transition:box-shadow .25s}
+.card h3{font-size:16.5px;font-weight:800}
+.ch2{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.ph{display:flex;align-items:flex-end;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.ph h1{font-size:24px;font-weight:800;letter-spacing:-.3px}.ph p{color:var(--mu)}
+.hero{background:linear-gradient(135deg,var(--p),var(--pd));color:#fff;border-radius:calc(var(--r)*1.7);padding:34px;position:relative;overflow:hidden;box-shadow:0 24px 50px -22px var(--p)}
+.hero>*{position:relative;z-index:2}
+.hero i{position:absolute;border-radius:50%;background:rgba(255,255,255,.1);z-index:1;animation:float 10s ease-in-out infinite}
+.hero h1{font-size:34px;font-weight:800;margin:12px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:7px 14px;border-radius:12px;font-weight:600}
+.stat{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.stat .n{font-size:32px;font-weight:800;margin:4px 0;letter-spacing:-.5px}
+.stat .ico{width:46px;height:46px;border-radius:14px;background:var(--ps);color:var(--p);display:grid;place-items:center}
+.stat label{color:var(--tx2);font-weight:600}
+body.fx3d .tilt{transform-style:preserve-3d;will-change:transform;transition:transform .18s ease-out,box-shadow .25s}
+body.fx3d .tilt:hover{box-shadow:0 30px 50px -22px color-mix(in srgb,var(--p) 55%,#000)}
+body.fx3d .tilt .ico,body.fx3d .tilt .n{transform:translateZ(30px)}
+/* buttons / forms */
+.btn{display:inline-flex;gap:8px;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:600;transition:.2s;white-space:nowrap;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 18px -10px rgba(15,23,42,.35)}.btn:active{transform:scale(.97)}
+.btn.p{background:var(--p);color:#fff;border-color:var(--p)}.btn.g{background:#16a34a;color:#fff;border-color:#16a34a}.btn.d{background:#fee2e2;color:#b91c1c;border-color:#fecaca}.btn.w{background:#fff;color:var(--p);border-color:#fff}.btn.o{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.4)}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:10px}.btn.sq{padding:8px;border-radius:10px}
+.btn[disabled]{opacity:.55;pointer-events:none}
+input.in,select.in,textarea.in{width:100%;padding:10px 13px;border-radius:12px;border:1px solid var(--bd);background:var(--card);outline:0;transition:.2s}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--p);box-shadow:0 0 0 4px var(--ps)}
+textarea.in{min-height:84px;resize:vertical}
+label.l{display:block;font-weight:600;font-size:12.5px;color:var(--mu);margin-bottom:5px}
+.fg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.fg .full{grid-column:1/-1}
+.sw{width:30px;height:30px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:.2s;box-shadow:0 0 0 1px var(--bd)}
+.sw:hover{transform:scale(1.15)}.sw.on{border-color:var(--card);box-shadow:0 0 0 3px var(--p)}
+.tg{position:relative;width:46px;height:26px;border-radius:99px;background:var(--bd);cursor:pointer;transition:.25s;flex:none}
+.tg::after{content:'';position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.25s;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+.tg.on{background:var(--p)}.tg.on::after{left:23px}
+/* tables */
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:14px;background:var(--card)}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);text-align:left;padding:12px 14px;background:color-mix(in srgb,var(--bg) 70%,var(--card));white-space:nowrap}
+td{padding:12px 14px;border-top:1px solid var(--bd);vertical-align:middle}
+tbody tr{transition:background .15s}tbody tr:hover{background:var(--ps)}
+.emp{padding:40px;text-align:center;color:var(--mu)}
+.b{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.b.ok{background:#dcfce7;color:#15803d}.b.er{background:#fee2e2;color:#b91c1c}.b.wa{background:#fef3c7;color:#a16207}.b.in{background:var(--ps);color:var(--p)}.b.mu{background:var(--bd);color:var(--tx2)}
+body.dark .b.ok{background:#12351f;color:#6ee7a0}body.dark .b.er{background:#3b1414;color:#fca5a5}body.dark .b.wa{background:#3a2c0a;color:#fcd34d}
+.tabs{display:flex;gap:5px;background:var(--ps);padding:5px;border-radius:14px;width:max-content;max-width:100%;overflow:auto;margin-bottom:18px}
+.tab{padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--tx2);white-space:nowrap;transition:.2s}
+.tab.on{background:var(--card);color:var(--p);box-shadow:0 4px 10px -4px rgba(0,0,0,.2)}
+.bar{height:8px;background:var(--bd);border-radius:9px;overflow:hidden;min-width:70px}.bar i{display:block;height:100%;border-radius:9px;background:var(--p);transition:width .8s}
+/* attendance */
+.ab{width:44px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card);cursor:pointer;font-weight:800;transition:.15s}
+.ab:hover{transform:translateY(-2px)}
+.ab.P.on{background:#16a34a;color:#fff;border-color:#16a34a}.ab.A.on{background:#dc2626;color:#fff;border-color:#dc2626}.ab.L.on{background:#f59e0b;color:#fff;border-color:#f59e0b}.ab.LV.on{background:#6366f1;color:#fff;border-color:#6366f1}
+.cl{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:6px;font-size:11px;font-weight:800}
+.cl.P{background:#dcfce7;color:#15803d}.cl.A{background:#fee2e2;color:#b91c1c}.cl.L{background:#fef3c7;color:#a16207}.cl.LV{background:#e0e7ff;color:#4338ca}.cl.N{color:var(--mu)}
+/* modal toast */
+.mb{position:fixed;inset:0;background:rgba(10,17,31,.55);backdrop-filter:blur(5px);display:grid;place-items:center;z-index:60;animation:fade .2s;padding:14px}
+.modal{background:var(--card);border-radius:22px;width:min(660px,100%);max-height:92vh;display:flex;flex-direction:column;animation:pop .3s cubic-bezier(.2,.9,.3,1.15);box-shadow:0 40px 80px -20px rgba(0,0,0,.5)}
+.modal.wide{width:min(1060px,100%)}
+.mh{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--bd);font-weight:800;font-size:17px}
+.mbd{padding:22px;overflow:auto}.mf{padding:14px 22px;border-top:1px solid var(--bd);display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+#toasts{position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:90}
+.toast{background:#0f172a;color:#fff;padding:13px 18px;border-radius:14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.5);animation:up .35s both;display:flex;gap:12px;align-items:center;max-width:380px}
+.toast.er{background:#b91c1c}.toast.wa{background:#b45309}.toast button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:9px;padding:5px 10px;cursor:pointer;font-weight:700}
+.kv{display:grid;grid-template-columns:140px 1fr;gap:8px 12px}.kv span:nth-child(odd){color:var(--mu)}
+.kid{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--card);transition:.2s}
+.kid:hover{border-color:var(--p)}
+svg.chart text{fill:var(--mu);font-size:11px}
+.dr{stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.6s .2s forwards}@keyframes draw{to{stroke-dashoffset:0}}
+body.noanim *,body.noanim *::before,body.noanim *::after{animation:none!important;transition:none!important}
+/* printing documents */
+#printArea{display:none}
+.doc{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12px;background:#fff}
+.doc h2{font-size:18px}.doc table{border:1px solid #444}.doc th{background:#eee;color:#111;border:1px solid #444;font-size:11px;padding:6px 8px}.doc td{border:1px solid #888;padding:6px 8px}
+.dh{display:flex;gap:12px;align-items:center;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:10px}
+.dh img{width:54px;height:54px;object-fit:cover;border-radius:8px}
+.rcp{width:190mm;margin:0 auto;padding:6mm;border:1px dashed #666;page-break-inside:avoid;margin-bottom:6mm}
+.vgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;width:285mm;padding:4mm}
+.vc{border:1px solid #333;padding:4mm;font-size:11px}
+.vpage{page-break-after:always;width:297mm}
+.cert{width:297mm;height:210mm;position:relative;background:#fff;color:#1f2937;page-break-after:always;break-after:page;overflow:hidden;font-family:'Playfair Display',Georgia,serif}
+.cert .cin{position:absolute;inset:9mm;padding:8mm 22mm 26mm;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cert .clogo{width:26mm;height:26mm;border-radius:50%;object-fit:cover;margin-bottom:2mm}
+.cert .cs{font-size:28px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.cert .ct{font-size:58px;font-weight:800;margin:5mm 0 1mm;line-height:1.1}
+.cert .cl2{font-family:Arial,sans-serif;font-size:18px;letter-spacing:.04em;margin-top:4mm;color:#555}
+.cert .cn{font-family:'Great Vibes','Brush Script MT',cursive;font-size:84px;line-height:1.1;margin:2mm 0;border-bottom:1px solid #999;padding:0 14mm}
+.cert .cb{font-family:Georgia,serif;font-size:23px;line-height:1.65;max-width:220mm;margin-top:4mm}
+.cert .cf{position:absolute;left:22mm;right:22mm;bottom:11mm;display:flex;justify-content:space-between;align-items:flex-end;font-family:Arial,sans-serif;font-size:15px}
+.cert .cf div{width:60mm;border-top:1px solid #333;padding-top:2mm}
+.cert .sn{position:absolute;left:16mm;top:12mm;font:11px Arial;color:#777}
+.cert.c1{border:3mm double #b8860b;background:radial-gradient(circle at 50% 50%,#fffdf5,#fdf6df)}.c1 .cin{border:.5mm solid #b8860b}.c1 .ct{color:#8a6508}.c1 .cn{color:#7a1f1f}
+.cert.c2{border:5mm solid var(--p);background:#fff}.c2 .cin{border:.4mm solid var(--p)}.c2 .ct{color:var(--p)}.c2 .cn{color:var(--pd)}
+.cert.c3{border:3mm double #047857;background:linear-gradient(#f2fbf6,#fff)}.c3 .cin{border:.5mm solid #047857}.c3 .ct{color:#047857}.c3 .cn{color:#065f46}
+.cert.c4{background:#fff}.c4::before{content:'';position:absolute;left:0;top:0;bottom:0;width:30mm;background:linear-gradient(180deg,var(--p),var(--pd))}.c4::after{content:'';position:absolute;right:0;bottom:0;width:90mm;height:14mm;background:var(--p);clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}.c4 .cin{left:40mm}.c4 .ct{color:var(--pd)}.c4 .cn{color:var(--p)}
+.cprev{display:flex;justify-content:center;background:var(--ps);border-radius:14px;padding:14px;overflow:hidden}.cprev .cert{zoom:.5;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+@media print{
+ body>*:not(#printArea){display:none!important}
+ #printArea{display:block!important}
+ body{background:#fff!important}
+ .cprev .cert{zoom:1}
+}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g23,.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){
+ #login{grid-template-columns:1fr}.lhero{display:none}
+ #app{grid-template-columns:1fr}
+ #side{position:fixed;left:0;top:0;transform:translateX(-105%);width:290px;box-shadow:0 0 60px rgba(0,0,0,.4)}#side.open{transform:none}
+ #burger{display:grid}.qs{display:none}
+ #top{padding:12px 16px}#view{padding:18px 14px 50px}
+ .g2,.g3,.g4,.g23,.fg{grid-template-columns:1fr}
+ .hero{padding:24px}.hero h1{font-size:26px}
+}
+</style>
+</head>
+<body>
+<div id="boot"><div class="spin"></div></div>
+
+<div id="login" class="hide">
+ <div class="lhero">
+  <span class="blob" style="width:260px;height:260px;left:-80px;top:-60px"></span>
+  <span class="blob" style="width:180px;height:180px;right:40px;bottom:60px;animation-delay:-3s"></span>
+  <span class="blob" style="width:90px;height:90px;right:120px;top:90px;animation-delay:-6s"></span>
+  <div class="scene"><div class="cube">
+   <div class="f1"><svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/></svg></div>
+   <div class="f2"><svg viewBox="0 0 24 24"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></div>
+   <div class="f3"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg></div>
+   <div class="f4"><svg viewBox="0 0 24 24"><path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 16l2 2 4-4"/></svg></div>
+   <div class="f5"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></div>
+   <div class="f6"><svg viewBox="0 0 24 24"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 12h-5a2 2 0 0 0 0 4h5z"/></svg></div>
+  </div></div>
+  <h1>School Management System</h1>
+  <p>Students, families, attendance, fees, exams aur certificates, sab kuch ek jagah. Har school ka apna alag dashboard.</p>
+ </div>
+ <div class="lform"><div class="lbox">
+  <h2>Welcome back</h2><p class="mu mt2">Apne school ki email aur password se login karein.</p>
+  <div id="demoNote" class="demo hide"></div>
+  <form id="lf" class="mt" onsubmit="return A.login(event)">
+   <label class="l">Email</label><input class="in" id="le" type="email" required autocomplete="username" placeholder="school@email.com">
+   <label class="l mt2">Password</label><input class="in" id="lp" type="password" required autocomplete="current-password" placeholder="••••••••">
+   <button class="btn p mt" style="width:100%;padding:13px" id="lb">Login</button>
+   <p id="lerr" class="mt2" style="color:var(--er);font-weight:600"></p>
+  </form>
+  <p class="mu mt" style="font-size:12.5px">Password bhool gaye? Apne software provider se rabta karein.</p>
+ </div></div>
+</div>
+
+<div id="app" class="hide">
+ <aside id="side">
+  <div class="brand"><div class="logo" id="sbLogo"></div><div><b id="sbName"></b><small>School Management System</small></div></div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sfoot">
+   <div class="acy" id="acy"></div>
+   <div class="usr"><div class="av" id="uav"></div><div style="min-width:0"><b id="un" style="display:block;overflow:hidden;text-overflow:ellipsis"></b><small class="mu" id="ur"></small></div><span class="sp"></span><div class="ib" style="width:38px;height:38px" onclick="A.logout()" title="Logout" id="lo"></div></div>
+  </div>
+ </aside>
+ <div id="main">
+  <header id="top">
+   <div class="ib" id="burger" onclick="$('#side').classList.toggle('open')"></div>
+   <div><h2 id="ptitle">Dashboard</h2><small id="psub">School overview and key metrics</small></div>
+   <span class="sp"></span>
+   <div class="qs" id="qsbox"></div>
+   <span class="mu" id="tdate" style="font-weight:500;white-space:nowrap"></span>
+   <div class="ib" id="thm" onclick="A.dark()" title="Dark / Light"></div>
+   <div class="ib" id="bel" onclick="A.notif()" title="Notifications"></div>
+  </header>
+  <div id="impbar" class="hide"></div>
+  <main id="view"></main>
+ </div>
+</div>
+<div id="toasts"></div>
+<div id="printArea"></div>
+<style id="pgStyle"></style>
+<script>
+/* ================= CONFIG: yahan apni Supabase details paste karein ================= */
+const SUPABASE_URL = '';   // e.g. https://abcdxyz.supabase.co
+const SUPABASE_KEY = '';   // anon public key
+/* Khali chorein to Demo mode chalega (data sirf is browser mein) */
+
+/* ================= utils ================= */
+const $=(s,e=document)=>e.querySelector(s),$$=(s,e=document)=>[...e.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'i'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const ymd=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=n=>Number(n)||0;
+const ls=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const ss=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const mlabel=m=>m?MN[+m.slice(5,7)-1]+' '+m.slice(0,4):'';
+const fdate=d=>{if(!d)return '';const [y,m,dd]=d.split('-');return dd+'-'+m+'-'+y};
+const money=n=>(S.cfg.currency||'Rs')+' '+num(n).toLocaleString('en-PK');
+const pad=(n,l=4)=>String(n).padStart(l,'0');
+const daysIn=m=>new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();
+const by=(f,dir=1)=>(a,b)=>{const x=f(a),y=f(b);return (x>y?1:x<y?-1:0)*dir};
+const fill=(t,o)=>String(t||'').replace(/\{(\w+)\}/g,(m,k)=>o[k]??'');
+
+/* ================= icons ================= */
+const IC={grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+cal:'<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M3 10h18M9 16l2 2 4-4"/>',
+wallet:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2"/><path d="M21 12h-5a2 2 0 0 0 0 4h5z"/>',
+clip:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 14l2 2 4-4"/>',
+cap:'<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>',
+users:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',
+book:'<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2zM22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+building:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M12 6h.01M16 6h.01M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+award:'<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+trash:'<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+edit:'<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+print:'<path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>',
+wa:'<path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l1.6-5.4A8.4 8.4 0 1 1 21 11.5z"/>',
+chev:'<path d="m9 18 6-6-6-6"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+ul:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+key:'<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.8-9.8M16 7l3 3"/>',
+user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',
+palette:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 22a10 10 0 1 1 10-10c0 3-2 4-4 4h-2a2 2 0 0 0-1.5 3.3A2 2 0 0 1 12 22z"/>',
+home:'<path d="m3 11 9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',
+back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+pct:'<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/>',
+undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+alert:'<path d="m10.3 3.9-8.5 14.7A2 2 0 0 0 3.5 21.6h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+trophy:'<path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 3h12v7a6 6 0 0 1-12 0zM12 16v3M8 22h8M10 19h4"/>',
+list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+chart:'<path d="M3 3v18h18M7 14v4M12 8v10M17 11v7"/>',
+school:'<path d="m3 9 9-6 9 6v11H3zM9 20v-6h6v6"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
+
+/* ================= backends ================= */
+const CFG={url:SUPABASE_URL.trim(),key:SUPABASE_KEY.trim()};
+const LIVE=!!(CFG.url&&CFG.key&&window.supabase);
+const LDB={
+ init(){if(!ls('sms_users')){ss('sms_users',[{id:'u0',email:'super@demo.com',password:'admin123',role:'superadmin',school_id:null,name:'Super Admin',active:true}]);ss('sms_schools',[]);ss('sms_records',[])}},
+ async login(e,p){const u=ls('sms_users',[]).find(x=>x.email.toLowerCase()===e.toLowerCase()&&x.password===p);if(!u)throw new Error('Email ya password ghalat hai');ss('sms_session',u.id);return u.id},
+ async session(){const id=ls('sms_session');return ls('sms_users',[]).find(x=>x.id===id)||null},
+ async logout(){localStorage.removeItem('sms_session')},
+ async profile(id){return ls('sms_users',[]).find(x=>x.id===id)||null},
+ async schools(){return ls('sms_schools',[])},
+ async addSchool(o){const a=ls('sms_schools',[]);const r={id:uid(),status:'active',created_at:new Date().toISOString(),...o};a.push(r);ss('sms_schools',a);return r},
+ async updSchool(id,o){ss('sms_schools',ls('sms_schools',[]).map(s=>s.id===id?{...s,...o}:s))},
+ async delSchool(id){ss('sms_schools',ls('sms_schools',[]).filter(s=>s.id!==id));ss('sms_users',ls('sms_users',[]).filter(u=>u.school_id!==id));ss('sms_records',ls('sms_records',[]).filter(r=>r.school_id!==id))},
+ async users(sc){return ls('sms_users',[]).filter(u=>!sc||u.school_id===sc)},
+ async addUser(o){const a=ls('sms_users',[]);if(a.some(u=>u.email.toLowerCase()===o.email.toLowerCase()))throw new Error('Ye email pehle se maujood hai');const r={id:uid(),active:true,...o};a.push(r);ss('sms_users',a);return r},
+ async updUser(id,o){ss('sms_users',ls('sms_users',[]).map(u=>u.id===id?{...u,...o}:u))},
+ async delUser(id){ss('sms_users',ls('sms_users',[]).filter(u=>u.id!==id))},
+ async records(sc){return ls('sms_records',[]).filter(r=>r.school_id===sc)},
+ async insert(sc,type,data){const a=ls('sms_records',[]);const r={id:uid(),school_id:sc,type,data,created_at:new Date().toISOString()};a.push(r);ss('sms_records',a);return r},
+ async update(id,data){ss('sms_records',ls('sms_records',[]).map(r=>r.id===id?{...r,data}:r))},
+ async remove(id){ss('sms_records',ls('sms_records',[]).filter(r=>r.id!==id))},
+ async bulk(sc,items){const a=ls('sms_records',[]);const out=items.map(x=>({id:uid(),school_id:sc,type:x.type,data:x.data,created_at:new Date().toISOString()}));ss('sms_records',a.concat(out));return out},
+ async count(sc,type){return ls('sms_records',[]).filter(r=>r.school_id===sc&&r.type===type).length}
+};
+const SDB={
+ sb:null,
+ init(){this.sb=supabase.createClient(CFG.url,CFG.key)},
+ async login(e,p){const {data,error}=await this.sb.auth.signInWithPassword({email:e,password:p});if(error)throw new Error(/invalid/i.test(error.message)?'Email ya password ghalat hai':error.message);return data.user.id},
+ async session(){const {data}=await this.sb.auth.getSession();if(!data.session)return null;return this.profile(data.session.user.id)},
+ async logout(){await this.sb.auth.signOut()},
+ async profile(id){const {data,error}=await this.sb.from('profiles').select('*').eq('id',id).maybeSingle();if(error)throw error;return data},
+ async schools(){const {data,error}=await this.sb.from('schools').select('*').order('created_at');if(error)throw error;return data},
+ async addSchool(o){const {data,error}=await this.sb.from('schools').insert(o).select().single();if(error)throw error;return data},
+ async updSchool(id,o){const {error}=await this.sb.from('schools').update(o).eq('id',id);if(error)throw error},
+ async delSchool(id){const {error}=await this.sb.from('schools').delete().eq('id',id);if(error)throw error},
+ async users(sc){let q=this.sb.from('profiles').select('*').order('created_at');if(sc)q=q.eq('school_id',sc);const {data,error}=await q;if(error)throw error;return data},
+ async addUser(o){
+  const tmp=supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'tmp-'+uid()}});
+  const {data,error}=await tmp.auth.signUp({email:o.email,password:o.password});
+  if(error)throw error;
+  if(!data.user||(data.user.identities&&!data.user.identities.length))throw new Error('Ye email pehle se registered hai');
+  const row={id:data.user.id,school_id:o.school_id,role:o.role,name:o.name,email:o.email,active:true};
+  const {error:e2}=await this.sb.from('profiles').insert(row);if(e2)throw e2;return row},
+ async updUser(id,o){const {error}=await this.sb.from('profiles').update(o).eq('id',id);if(error)throw error},
+ async delUser(id){const {error}=await this.sb.from('profiles').delete().eq('id',id);if(error)throw error},
+ async records(sc){let all=[],from=0;for(;;){const {data,error}=await this.sb.from('records').select('*').eq('school_id',sc).order('created_at').order('id').range(from,from+999);if(error)throw error;all=all.concat(data);if(data.length<1000)break;from+=1000}return all},
+ async insert(sc,type,data){const {data:r,error}=await this.sb.from('records').insert({school_id:sc,type,data}).select().single();if(error)throw error;return r},
+ async update(id,data){const {error}=await this.sb.from('records').update({data,updated_at:new Date().toISOString()}).eq('id',id);if(error)throw error},
+ async remove(id){const {error}=await this.sb.from('records').delete().eq('id',id);if(error)throw error},
+ async bulk(sc,items){let out=[];for(let i=0;i<items.length;i+=300){const ch=items.slice(i,i+300).map(x=>({school_id:sc,type:x.type,data:x.data}));const {data,error}=await this.sb.from('records').insert(ch).select();if(error)throw error;out=out.concat(data)}return out},
+ async count(sc,type){const {count}=await this.sb.from('records').select('id',{count:'exact',head:true}).eq('school_id',sc).eq('type',type);return count||0}
+};
+const db=LIVE?SDB:LDB;
+
+/* ================= state ================= */
+const DEF=()=>({schoolName:'',address:'',phone:'',email:'',logo:'',session:'March '+new Date().getFullYear()+' - Feb '+(new Date().getFullYear()+1),year:String(new Date().getFullYear()),currency:'Rs',cc:'92',passPct:33,
+ theme:{color:'#2563eb',dark:false,radius:16,fx3d:true,anim:true},
+ methods:[{name:'Cash',details:''},{name:'JazzCash',details:''},{name:'Easypaisa',details:''},{name:'Bank Transfer',details:''}],
+ grades:[{min:90,g:'A+',gpa:4},{min:80,g:'A',gpa:3.7},{min:70,g:'B',gpa:3},{min:60,g:'C',gpa:2.5},{min:50,g:'D',gpa:2},{min:33,g:'E',gpa:1},{min:0,g:'F',gpa:0}],
+ wa:{absent:'Assalam o Alaikum {father}, {school}: aap ke bachay {name} (Class {class}) aaj {date} ko {status} the. Meherbani kar ke school ko ittila dein.',fee:'Assalam o Alaikum {father}, {school} ki taraf se yaad dehani: Family # {family} ke bachon ki fees {amount} baqi hai. Meherbani kar ke jald ada karein. Shukriya.',receipt:'Assalam o Alaikum {father}, {school}: Family # {family} ki {amount} fees wasool hui. Receipt # {receipt}. Shukriya.'},
+ voucherNote:'Due date ke baad late fee lag sakti hai.',dueDay:'10'});
+const S={user:null,school:null,role:null,sid:null,rec:{},cfg:DEF(),cfgId:null,imp:false,profile:null};
+let CUR={},U={},PG={};
+const R=t=>S.rec[t]||[];
+const byId=(t,id)=>R(t).find(x=>x.id===id);
+const map=r=>({...r.data,id:r.id,_t:r.type,_c:r.created_at});
+const WRITE={admin:'*',superadmin:'*',teacher:['attendance','homework','mark'],accountant:['invoice','payment','refund','fee_structure']};
+const W=t=>{const w=WRITE[S.role];return w==='*'||(w||[]).includes(t)};
+
+async function loadSchool(sid){
+ S.sid=sid;const rows=await db.records(sid);S.rec={};
+ rows.forEach(r=>{(S.rec[r.type]=S.rec[r.type]||[]).push(map(r))});
+ const st=R('settings')[0];const d=DEF();
+ S.cfg={...d,...(st||{}),theme:{...d.theme,...(st?.theme||{})},wa:{...d.wa,...(st?.wa||{})}};
+ S.cfgId=st?.id||null;
+ if(!S.cfg.schoolName)S.cfg.schoolName=S.school?.name||'';
+ if(!S.cfgId&&W('settings')){try{const r=await save('settings',{...S.cfg});S.cfgId=r.id}catch(e){}}
+}
+async function save(type,o){
+ if(!W(type)){toast('Is role ko ye karne ki ijazat nahi','er');throw new Error('perm')}
+ const {id,_t,_c,school_id,...data}=o;
+ try{
+  if(id){await db.update(id,data);const arr=(S.rec[type]=S.rec[type]||[]);const i=arr.findIndex(x=>x.id===id);const row={...data,id,_t:type,_c:i>=0?arr[i]._c:null};if(i>=0)arr[i]=row;else arr.push(row);return row}
+  const r=await db.insert(S.sid,type,data);const row=map(r);(S.rec[type]=S.rec[type]||[]).push(row);return row;
+ }catch(e){toast(e.message||'Save nahi hua','er');throw e}
+}
+async function saveMany(type,list){
+ if(!W(type)){toast('Is role ko ye karne ki ijazat nahi','er');throw new Error('perm')}
+ try{const out=await db.bulk(S.sid,list.map(d=>({type,data:d})));out.forEach(r=>(S.rec[type]=S.rec[type]||[]).push(map(r)));return out.map(map)}catch(e){toast(e.message||'Save nahi hua','er');throw e}
+}
+async function del(type,id){
+ if(!W(type)){toast('Is role ko ye karne ki ijazat nahi','er');throw new Error('perm')}
+ try{await db.remove(id);S.rec[type]=R(type).filter(x=>x.id!==id)}catch(e){toast(e.message||'Delete nahi hua','er');throw e}
+}
+async function saveCfg(){const r=await save('settings',{...S.cfg,id:S.cfgId});S.cfgId=r.id;applyTheme()}
+
+/* ================= theme ================= */
+function applyTheme(){
+ const t=S.cfg.theme||{};const dk=localStorage.getItem('sms_dark');
+ const dark=dk===null?!!t.dark:dk==='1';
+ document.documentElement.style.setProperty('--p',t.color||'#2563eb');
+ document.documentElement.style.setProperty('--r',(t.radius||16)+'px');
+ document.body.classList.toggle('dark',dark);
+ document.body.classList.toggle('fx3d',t.fx3d!==false);
+ document.body.classList.toggle('noanim',t.anim===false);
+ const b=$('#thm');if(b)b.innerHTML=ic(dark?'sun':'moon');
+}
+
+/* ================= UI helpers ================= */
+function toast(msg,type='ok',action){
+ const d=document.createElement('div');d.className='toast '+type;d.innerHTML=`<span>${esc(msg)}</span>`;
+ if(action){const b=document.createElement('button');b.textContent=action.label;b.onclick=()=>{action.fn();d.remove()};d.appendChild(b)}
+ $('#toasts').appendChild(d);setTimeout(()=>d.remove(),action?9000:3800)}
+function modal(title,body,{wide,foot}={}){
+ const m=document.createElement('div');m.className='mb';
+ m.innerHTML=`<div class="modal ${wide?'wide':''}"><div class="mh"><span>${title}</span><div class="ib" style="width:36px;height:36px" onclick="closeM()">${ic('x')}</div></div><div class="mbd">${body}</div>${foot?`<div class="mf">${foot}</div>`:''}</div>`;
+ m.addEventListener('mousedown',e=>{if(e.target===m)closeM()});document.body.appendChild(m);return m}
+function closeM(){const a=$$('.mb');a.length&&a[a.length-1].remove()}
+function confirmM(msg,fn,label='Haan, karein'){
+ const m=modal('Tasdeeq',`<p>${msg}</p>`,{foot:`<button class="btn" onclick="closeM()">Nahi</button><button class="btn p" id="cy">${label}</button>`});
+ $('#cy',m).onclick=async()=>{closeM();await fn()}}
+const opts=a=>a.map(o=>Array.isArray(o)?o:[o,o]);
+function fieldHTML(f,v){
+ const val=v[f.k]??f.d??'';const nm=`name="${f.k}"`;const req=f.req?'required':'';
+ let inp;
+ if(f.t==='select')inp=`<select class="in" ${nm} ${req}>${f.noblank?'':'<option value="">-- select --</option>'}${opts(typeof f.o==='function'?f.o():f.o).map(([a,b])=>`<option value="${esc(a)}" ${String(a)===String(val)?'selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ else if(f.t==='textarea')inp=`<textarea class="in" ${nm} ${req} placeholder="${esc(f.ph||'')}">${esc(val)}</textarea>`;
+ else if(f.t==='check')inp=`<div class="row"><input type="checkbox" ${nm} ${val?'checked':''} style="width:20px;height:20px"> <span>${esc(f.h||'')}</span></div>`;
+ else inp=`<input class="in" ${nm} ${req} type="${f.t||'text'}" value="${esc(val)}" placeholder="${esc(f.ph||'')}" ${f.t==='number'?'step="any"':''}>`;
+ return `<div class="${f.w==='full'?'full':''}"><label class="l">${esc(f.l)}${f.req?' *':''}</label>${inp}${f.h&&f.t!=='check'?`<small class="mu">${esc(f.h)}</small>`:''}</div>`}
+function readForm(el,fields){const o={};fields.forEach(f=>{const i=$(`[name="${f.k}"]`,el);if(!i)return;o[f.k]=f.t==='check'?i.checked:f.t==='number'?(i.value===''?'':Number(i.value)):i.value.trim()});return o}
+function formModal({title,fields,vals={},onSave,label='Save',wide}){
+ const m=modal(title,`<form id="fm" class="fg">${fields.map(f=>fieldHTML(f,vals)).join('')}</form>`,{wide,foot:`<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" id="fs">${label}</button>`});
+ const run=async()=>{const f=$('#fm',m);if(!f.reportValidity())return;const b=$('#fs',m);b.disabled=true;try{await onSave(readForm(f,fields));closeM()}catch(e){b.disabled=false;if(e&&e.message&&e.message!=='perm')toast(e.message,'er')}};
+ $('#fs',m).onclick=run;$('#fm',m).onsubmit=e=>{e.preventDefault();run()};return m}
+function table(cols,rows,empty='Koi record nahi'){
+ if(!rows.length)return `<div class="tw"><div class="emp">${empty}</div></div>`;
+ return `<div class="tw"><table><thead><tr>${cols.map(c=>`<th class="${c.c||''}">${c.h}</th>`).join('')}</tr></thead><tbody>${rows.map((r,i)=>`<tr>${cols.map(c=>`<td class="${c.c||''}">${c.f(r,i)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const badge=(t,c='in')=>`<span class="b ${c}">${esc(t)}</span>`;
+function areaChart(labels,vals){
+ const w=620,h=230,pl=46,pb=28,pt=14,pr=10,mx=Math.max(...vals,1),nice=Math.ceil(mx/4/Math.pow(10,Math.max(0,String(Math.ceil(mx)).length-2)))*Math.pow(10,Math.max(0,String(Math.ceil(mx)).length-2))*4||4;
+ const X=i=>pl+(w-pl-pr)*(vals.length>1?i/(vals.length-1):.5),Y=v=>pt+(h-pt-pb)*(1-v/nice);
+ const pts=vals.map((v,i)=>[X(i),Y(v)]);const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+ let g='';for(let i=0;i<=4;i++){const v=nice*i/4,y=Y(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" stroke="var(--bd)" stroke-dasharray="4 4"/><text x="${pl-8}" y="${y+4}" text-anchor="end">${v>=1000?(v/1000)+'k':Math.round(v)}</text>`}
+ return `<svg class="chart" viewBox="0 0 ${w} ${h}" style="width:100%;height:auto"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--p)" stop-opacity=".35"/><stop offset="1" stop-color="var(--p)" stop-opacity="0"/></linearGradient></defs>${g}
+ <path d="${line} L${X(vals.length-1)} ${h-pb} L${X(0)} ${h-pb}Z" fill="url(#ag)"/><path class="dr" d="${line}" fill="none" stroke="var(--p)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="var(--card)" stroke="var(--p)" stroke-width="2.5"><title>${labels[i]}: ${vals[i]}</title></circle><text x="${p[0]}" y="${h-8}" text-anchor="middle">${labels[i]}</text>`).join('')}</svg>`}
+function donut(pct,color='var(--p)',sub='Present'){
+ const r=54,c=2*Math.PI*r,o=c*(1-Math.min(100,pct)/100);
+ return `<svg viewBox="0 0 140 140" style="width:150px;height:150px"><circle cx="70" cy="70" r="${r}" fill="none" stroke="var(--bd)" stroke-width="13"/><circle cx="70" cy="70" r="${r}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${o}" transform="rotate(-90 70 70)" style="transition:stroke-dashoffset 1s"/><text x="70" y="70" text-anchor="middle" font-size="26" font-weight="800" fill="var(--tx)">${Math.round(pct)}%</text><text x="70" y="90" text-anchor="middle" font-size="11" fill="var(--mu)">${sub}</text></svg>`}
+function printHTML(html,land){
+ $('#printArea').innerHTML=html;
+ $('#pgStyle').textContent=`@page{size:${land?'A4 landscape':'A4'};margin:${land?'0':'10mm'}}`;
+ setTimeout(()=>window.print(),250)}
+function docHead(sub){const c=S.cfg;return `<div class="dh">${c.logo?`<img src="${esc(c.logo)}">`:''}<div><h2>${esc(c.schoolName)}</h2><div>${esc(c.address)} ${c.phone?' | Ph: '+esc(c.phone):''}</div></div><span class="sp"></span><div style="text-align:right"><b>${sub||''}</b></div></div>`}
+function waLink(phone,text){let p=String(phone||'').replace(/\D/g,'');if(!p)return '';if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p=(S.cfg.cc||'92')+p.slice(1);else if(p.length<=10)p=(S.cfg.cc||'92')+p;return 'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+function waQueue(items){
+ items=items.filter(i=>i.phone);if(!items.length)return toast('Kisi ka phone number maujood nahi','wa');
+ let i=0;const m=modal('WhatsApp bhejna','',{foot:`<button class="btn" id="wsk">Skip</button><a class="btn g" id="wgo" target="_blank" rel="noopener">${ic('wa')} WhatsApp kholo</a><button class="btn p" id="wnx">Agla</button>`});
+ const draw=()=>{if(i>=items.length){closeM();toast('Tamam messages ho gaye','ok');return}const it=items[i];$('.mbd',m).innerHTML=`<div class="b in">${i+1} / ${items.length}</div><h3 style="margin:10px 0 4px">${esc(it.label)}</h3><p class="mu">${esc(it.phone)}</p><div class="card mt2" style="background:var(--ps);white-space:pre-wrap">${esc(it.text)}</div><p class="mu mt2" style="font-size:12.5px">WhatsApp kholo dabayein, message bhej kar wapas aa kar "Agla" dabayein.</p>`;$('#wgo',m).href=waLink(it.phone,it.text)};
+ $('#wnx',m).onclick=()=>{i++;draw()};$('#wsk',m).onclick=()=>{i++;draw()};draw()}
+function csvDown(name,rows){const c=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download=name;a.click()}
+function fileDown(name,text,type='application/json'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+
+/* tilt 3D + counters */
+let lastTilt=null;
+document.addEventListener('mousemove',e=>{
+ if(!document.body.classList.contains('fx3d'))return;
+ const t=e.target.closest&&e.target.closest('.tilt');
+ if(lastTilt&&lastTilt!==t){lastTilt.style.transform='';lastTilt=null}
+ if(!t)return;const b=t.getBoundingClientRect();const x=(e.clientX-b.left)/b.width-.5,y=(e.clientY-b.top)/b.height-.5;
+ t.style.transform=`perspective(800px) rotateX(${(-y*9).toFixed(2)}deg) rotateY(${(x*11).toFixed(2)}deg) translateY(-4px)`;lastTilt=t});
+function counters(){$$('[data-count]').forEach(el=>{const to=+el.dataset.count,pre=el.dataset.pre||'';if(!to||S.cfg.theme.anim===false){el.textContent=pre+to.toLocaleString('en-PK');return}let s=null;const st=ts=>{s=s||ts;const p=Math.min(1,(ts-s)/900);el.textContent=pre+Math.round(to*(1-Math.pow(1-p,3))).toLocaleString('en-PK');if(p<1)requestAnimationFrame(st)};requestAnimationFrame(st)})}
+</script>
+<script>
+/* ================= data helpers ================= */
+const A={};
+const clsName=id=>{const c=byId('class',id);return c?c.name+(c.section?' '+c.section:''):'-'};
+const classOpts=()=>R('class').slice().sort(by(c=>clsName(c.id))).map(c=>[c.id,clsName(c.id)]);
+const staffOpts=()=>R('staff').map(s=>[s.id,s.name]);
+const famKids=f=>R('student').filter(s=>String(s.family_no)===String(f)&&s.status!=='left');
+const famPhone=f=>famKids(f).map(s=>s.phone).find(Boolean)||'';
+const bal=i=>num(i.amount)-num(i.discount)-num(i.paid);
+const invStatus=i=>{const b=bal(i);return b<=0?['Paid','ok']:num(i.paid)>0?['Partial','wa']:['Unpaid','er']};
+const famBal=f=>R('invoice').filter(i=>String(i.fam)===String(f)).reduce((a,i)=>a+Math.max(0,bal(i)),0);
+const isActive=s=>!['inactive','left'].includes(s.status);
+const stuName=id=>byId('student',id)?.name||'-';
+function attAgg(from,to,classId){const m={};R('attendance').forEach(r=>{if(r.date<from||r.date>to)return;if(classId&&r.class_id!==classId)return;Object.entries(r.entries||{}).forEach(([sid,st])=>{const a=m[sid]=m[sid]||{P:0,A:0,L:0,LV:0,days:0};a[st]=(a[st]||0)+1;a.days++})});return m}
+const attPct=a=>a&&a.days?((a.P+a.L)/a.days*100):0;
+const pcol=p=>p>=90?'#16a34a':p>=75?'#f59e0b':'#dc2626';
+const monthStart=m=>m+'-01', monthEnd=m=>m+'-'+pad(daysIn(m),2);
+function nextNo(type,key,start){return Math.max(start-1,...R(type).map(x=>parseInt(x[key])||0))+1}
+const waMsg=(tpl,o)=>fill(tpl,{school:S.cfg.schoolName,...o});
+
+/* ================= menu / routing ================= */
+const MENU=[
+ {id:'dashboard',t:'Dashboard',i:'grid',r:'atc'},
+ {t:'Attendance',i:'cal',kids:[['att-student','Student Attendance','at'],['att-staff','Teacher / Staff Attendance','a'],['att-report','Daily / Monthly Reports','at'],['att-pct','Attendance Percentage','at'],['att-alerts','WhatsApp / SMS Alerts','at']]},
+ {t:'Fees & Payments',i:'wallet',kids:[['fee-structure','Fee Structure','ac'],['fee-invoices','Fee Invoices','ac'],['fee-receipts','Fee Receipts','ac'],['fee-history','Payment History','ac'],['fee-refunds','Refunds','ac'],['fee-outstanding','Outstanding Fees','ac'],['fee-voucher','Fee Voucher','ac'],['fee-report','Collection Report','ac']]},
+ {t:'Exams & Results',i:'clip',kids:[['ex-list','Exams','a'],['ex-datesheet','Datesheet','a'],['ex-papers','Question Papers','a'],['ex-courses','Courses & Books','a'],['ex-marks','Marks Entry','at'],['ex-grades','Grades','a'],['ex-gpa','GPA / Percentage','a'],['ex-rank','Position / Ranking','a']]},
+ {id:'staff-list',t:'Teacher & Staff',i:'cap',r:'a'},
+ {t:'Students',i:'users',kids:[['students','All Students','atc'],['family','Family Lookup','atc']]},
+ {id:'homework',t:'Homework',i:'book',r:'at'},
+ {id:'ptm',t:'Parent-Teacher Meetings',i:'users',r:'a'},
+ {id:'certificates',t:'Certificates',i:'award',r:'a'},
+ {t:'School Setup',i:'building',kids:[['set-classes','Classes & Subjects','a'],['set-profile','School Profile','a'],['set-methods','Payment Methods','a'],['set-wa','WhatsApp Settings','a'],['set-theme','Theme & Appearance','a'],['set-backup','Backup & Export','a']]},
+ {id:'users',t:'Users & Permissions',i:'shield',r:'a'},
+ {id:'schools',t:'Schools',i:'school',r:'s'}];
+const PSUB={dashboard:'School overview and key metrics',students:'Students ka record, search aur family number',family:'Family number se saare bachon ka record ek jagah','att-student':'Class chun kar roz ki attendance lagayein',certificates:'30+ certificates, monthly auto generate','set-theme':'Colour, dark mode, 3D aur animation settings',schools:'Har school ka alag dashboard aur login'};
+const TITLES={};MENU.forEach(m=>{if(m.kids)m.kids.forEach(k=>TITLES[k[0]]=k[1]);else TITLES[m.id]=m.t});
+const rk=()=>({admin:'a',teacher:'t',accountant:'c',superadmin:'s'}[S.role]);
+function allowed(id){const k=rk();for(const m of MENU){if(m.kids){const x=m.kids.find(x=>x[0]===id);if(x)return x[2].includes(k)}else if(m.id===id)return m.r.includes(k)}return false}
+function buildNav(){
+ const k=rk();let h='<h6>MAIN MENU</h6>';
+ MENU.forEach(m=>{
+  if(m.kids){const kids=m.kids.filter(x=>x[2].includes(k));if(!kids.length)return;const act=kids.some(x=>x[0]===CUR.page);
+   h+=`<div class="ng ${act?'open act':''}"><div class="ni" onclick="this.parentNode.classList.toggle('open')">${ic(m.i)}<span>${m.t}</span><span class="ch">${ic('chev','sm')}</span></div><div class="sub"><div>${kids.map(x=>`<a class="si ${x[0]===CUR.page?'on':''}" href="#/${x[0]}" onclick="$('#side').classList.remove('open')">${x[1]}</a>`).join('')}</div></div></div>`}
+  else if(m.r.includes(k))h+=`<a class="ni ${m.id===CUR.page?'on':''}" href="#/${m.id}" onclick="$('#side').classList.remove('open')">${ic(m.i)}<span>${m.t}</span>${m.id==='dashboard'?`<span class="ch">${ic('chev','sm')}</span>`:''}</a>`});
+ $('#nav').innerHTML=h}
+function go(keep){
+ const h=(location.hash||'#/').slice(2).split('/');let id=h[0]||(S.role==='superadmin'?'schools':'dashboard');
+ if(!allowed(id)||!PG[id])id=S.role==='superadmin'?'schools':'dashboard';
+ const y=window.scrollY;CUR={page:id,arg:decodeURIComponent(h[1]||'')};
+ const v=$('#view');
+ try{v.innerHTML=PG[id]()}catch(e){console.error(e);v.innerHTML=`<div class="card">Page load nahi hua: ${esc(e.message)}</div>`}
+ if(!keep){v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter')}
+ buildNav();$('#ptitle').textContent=TITLES[id]||'';$('#psub').textContent=PSUB[id]||S.cfg.schoolName||'';
+ try{CUR.after&&CUR.after()}catch(e){console.error(e)}
+ counters();window.scrollTo(0,keep?y:0)}
+window.addEventListener('hashchange',()=>go());
+A.f=(o,k,v)=>{U[o][k]=v;if(CUR.tb)$('#tb').innerHTML=CUR.tb()};
+A.fr=(o,k,v)=>{U[o][k]=v;go(true)};
+
+/* ================= auth / start ================= */
+function showLogin(err){
+ $('#login').classList.remove('hide');$('#app').classList.add('hide');applyTheme();
+ const n=$('#demoNote');
+ if(!LIVE){n.classList.remove('hide');n.innerHTML=(CFG.url&&!window.supabase?'Supabase library load nahi hui (internet check karein). ':'')+'<b>Demo mode:</b> Supabase abhi connect nahi, data sirf is browser mein save hoga.<br>Super Admin login: <b>super@demo.com</b> / <b>admin123</b>'}
+ if(err)$('#lerr').textContent=err}
+async function start(p){
+ if(!p)throw new Error('Is account ki profile nahi mili. Apne provider se rabta karein');
+ if(p.active===false){await db.logout();throw new Error('Aap ka account band kar diya gaya hai')}
+ S.profile=p;S.role=p.role;S.imp=false;
+ if(p.role!=='superadmin'){
+  const sc=(await db.schools()).find(s=>s.id===p.school_id);
+  if(!sc){await db.logout();throw new Error('School nahi mila')}
+  if(sc.status==='suspended'){await db.logout();throw new Error('Is school ka account suspend hai. Provider se rabta karein')}
+  S.school=sc;await loadSchool(sc.id)}
+ else{S.school=null;S.cfg=DEF();S.rec={};S.sid=null}
+ showApp()}
+function showApp(){
+ $('#login').classList.add('hide');$('#app').classList.remove('hide');applyTheme();
+ const sup=S.role==='superadmin';
+ $('#sbName').textContent=sup?'Super Admin':(S.cfg.schoolName||S.school?.name||'School');
+ $('#sbLogo').innerHTML=S.cfg.logo?`<img src="${esc(S.cfg.logo)}">`:ic('cap','lg');
+ $('#acy').innerHTML=sup?`<b>Provider Panel</b>Schools aur logins manage karein`:`<b>Academic Year ${esc(S.cfg.year)}</b>Session: ${esc(S.cfg.session)}`;
+ const nm=S.profile.name||S.profile.email||'User';
+ $('#uav').textContent=nm[0].toUpperCase();$('#un').textContent=nm;
+ $('#ur').textContent=S.imp?'Super Admin (viewing)':({admin:'School Admin',teacher:'Teacher',accountant:'Accountant',superadmin:'Super Admin'}[S.profile.role]);
+ $('#lo').innerHTML=ic('out');$('#burger').innerHTML=ic('menu');$('#bel').innerHTML=ic('bell')+'<span class="dot"></span>';
+ $('#qsbox').innerHTML=sup?'':`${ic('search','sm')}<input id="qsi" placeholder="Quick search... (family no / naam)" onkeydown="if(event.key==='Enter')A.qs(this.value)">`;
+ $('#tdate').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const ib=$('#impbar');
+ if(S.imp){ib.classList.remove('hide');ib.innerHTML=`${ic('eye')} Aap <b>${esc(S.school.name)}</b> ka dashboard Super Admin ki tarah dekh rahe hain <span class="sp"></span><button class="btn sm" onclick="A.back()">${ic('back','sm')} Schools par wapas</button>`}else ib.classList.add('hide');
+ if(!location.hash||location.hash==='#/')location.hash=sup?'#/schools':'#/dashboard';else go()}
+A.login=async e=>{e.preventDefault();$('#lb').disabled=true;$('#lerr').textContent='';
+ try{const id=await db.login($('#le').value.trim(),$('#lp').value);const p=await db.profile(id);await start(p)}catch(er){$('#lerr').textContent=er.message||'Login nahi hua'}
+ $('#lb').disabled=false;return false};
+A.logout=async()=>{await db.logout();location.hash='';location.reload()};
+A.dark=()=>{localStorage.setItem('sms_dark',document.body.classList.contains('dark')?'0':'1');applyTheme()};
+A.open=async id=>{const sc=(U.schools||[]).find(s=>s.id===id);if(!sc)return;S.school=sc;S.role='admin';S.imp=true;await loadSchool(id);location.hash='#/dashboard';showApp()};
+A.back=()=>{S.imp=false;S.role='superadmin';S.sid=null;S.school=null;S.cfg=DEF();S.rec={};location.hash='#/schools';showApp()};
+A.qs=v=>{v=v.trim();if(!v)return;if(/^\d+$/.test(v)&&famKids(v).length){location.hash='#/family/'+v}else{U.sq=v;U.st=U.st||{q:'',c:'',s:'active'};U.st.q=v;U.st.s='';if(location.hash==='#/students')go();else location.hash='#/students'}};
+A.notif=()=>{
+ const m=ymd().slice(0,7),t=ymd();let h='';
+ const ab=R('attendance').filter(r=>r.date===t).reduce((a,r)=>a+Object.values(r.entries||{}).filter(x=>x==='A').length,0);
+ const marked=new Set(R('attendance').filter(r=>r.date===t).map(r=>r.class_id));
+ const un=R('class').filter(c=>!marked.has(c.id)).length;
+ const fams=new Set(R('invoice').filter(i=>bal(i)>0).map(i=>i.fam)).size;
+ const pt=R('ptm').filter(p=>p.date>=t&&p.status!=='done').sort(by(p=>p.date)).slice(0,3);
+ const L=[[`${ab} bachay aaj ghair haazir`,'att-alerts','alert'],[`${un} classes ki attendance aaj abhi nahi lagi`,'att-student','cal'],[`${fams} families ki fees baqi hai`,'fee-outstanding','wallet'],...pt.map(p=>[`PTM ${fdate(p.date)}: ${p.topic||''}`,'ptm','users'])];
+ modal('Notifications',L.map(x=>`<a href="#/${x[1]}" onclick="closeM()" class="row" style="padding:12px;border-radius:12px;color:var(--tx)">${ic(x[2])}<span>${esc(x[0])}</span></a>`).join(''))};
+
+/* ================= generic CRUD ================= */
+const CRUDS={};
+function crud(o){
+ CRUDS[o.id]=o;const f=U['c_'+o.id]=U['c_'+o.id]||{q:'',c:''};const wr=W(o.type);
+ const rows=()=>R(o.type).filter(r=>(!f.q||String(o.search(r)).toLowerCase().includes(f.q.toLowerCase()))&&(!f.c||r[o.cf]===f.c)).sort(o.sort||(()=>0));
+ const cols=[...o.cols];
+ if(wr||o.rowActions)cols.push({h:'',c:'r',f:r=>`${o.rowActions?o.rowActions(r):''}${wr?`<button class="btn sm sq" onclick="A.cEdit('${o.id}','${r.id}')" title="Edit">${ic('edit','sm')}</button> <button class="btn sm sq d" onclick="A.cDel('${o.id}','${r.id}')" title="Delete">${ic('trash','sm')}</button>`:''}`});
+ CUR.tb=()=>table(cols,rows());
+ return `<div class="ph"><div><h1>${o.title}</h1><p>${o.sub||''}</p></div><span class="sp"></span>${wr?`<button class="btn p" onclick="A.cEdit('${o.id}')">${ic('plus','sm')} ${o.btn||'Add New'}</button>`:''}</div>
+ <div class="row mt2" style="margin-bottom:14px"><div class="qs" style="width:280px">${ic('search','sm')}<input placeholder="Search..." value="${esc(f.q)}" oninput="A.f('c_${o.id}','q',this.value)"></div>${o.cf?`<select class="in" style="width:200px" onchange="A.f('c_${o.id}','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select>`:''}${o.extra||''}</div><div id="tb">${CUR.tb()}</div>`}
+A.cEdit=(pid,id)=>{const o=CRUDS[pid];const row=id?byId(o.type,id):null;
+ formModal({title:(row?'Edit ':'Add ')+o.title,fields:o.fields(),vals:row||(o.defaults?o.defaults():{}),onSave:async v=>{if(o.before)o.before(v,row);await save(o.type,{...(row||{}),...v});go(true)}})};
+A.cDel=(pid,id)=>{const o=CRUDS[pid];confirmM('Kya aap ye record delete karna chahte hain?',async()=>{await del(o.type,id);go(true)},'Delete')};
+
+/* ================= dashboard ================= */
+function todayAtt(){const c={P:0,A:0,L:0,LV:0};R('attendance').filter(r=>r.date===ymd()).forEach(r=>Object.values(r.entries||{}).forEach(v=>c[v]=(c[v]||0)+1));const t=c.P+c.A+c.L+c.LV;return {...c,t,pct:t?(c.P+c.L)/t*100:0}}
+const payNet=p=>p.refunded?0:num(p.total);
+PG.dashboard=()=>{
+ const act=R('student').filter(isActive),k=rk(),m=ymd().slice(0,7);
+ const pays=R('payment'),monthCol=pays.filter(p=>p.date.startsWith(m)).reduce((a,p)=>a+payNet(p),0);
+ const out=R('invoice').reduce((a,i)=>a+Math.max(0,bal(i)),0);
+ const ta=todayAtt();const labels=[],vals=[];
+ for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);const key=ymd(d).slice(0,7);labels.push(d.toLocaleString('en',{month:'short'}));vals.push(pays.filter(p=>p.date.startsWith(key)).reduce((a,p)=>a+payNet(p),0))}
+ const stat=(l,n,ico,sub,pre)=>`<div class="card tilt"><div class="stat"><div><label>${l}</label><div class="n" data-count="${n}" data-pre="${pre||''}">0</div><div class="mu" style="font-size:13px">${sub}</div></div><div class="ico">${ic(ico)}</div></div></div>`;
+ const name=S.profile.name||S.cfg.schoolName;
+ const absent=[];R('attendance').filter(r=>r.date===ymd()).forEach(r=>Object.entries(r.entries||{}).forEach(([sid,st])=>{if(st==='A')absent.push(sid)}));
+ return `<div class="hero"><i style="width:220px;height:220px;right:-50px;top:-70px"></i><i style="width:120px;height:120px;right:240px;bottom:-50px;animation-delay:-4s"></i><i style="width:60px;height:60px;right:120px;top:40px;animation-delay:-7s"></i>
+ <div class="row"><span class="chip">${ic('chart','sm')} School Overview</span><span class="chip">Academic Year ${esc(S.cfg.year)}</span></div>
+ <div class="row" style="align-items:flex-end"><div style="flex:1;min-width:260px"><h1><span style="font-family:'Segoe UI',Tahoma,serif">السلام علیکم</span> ${esc(name)}</h1><p style="opacity:.9;max-width:560px">Welcome back. Yeh aap ke school ka current overview hai: students, staff, attendance aur fee collection.</p></div>
+ <div class="row">${W('student')?`<button class="btn w" onclick="A.stuEdit()">${ic('plus','sm')} Add Student</button>`:''}${k!=='c'?`<a class="btn o" href="#/att-student">${ic('cal','sm')} Attendance</a>`:`<a class="btn o" href="#/fee-invoices">${ic('wallet','sm')} Fees</a>`}</div></div>
+ <div class="row mt"><span class="chip">${act.length} Students</span><span class="chip">${R('staff').length} Teachers/Staff</span><span class="chip">${R('class').length} Classes</span><span class="chip">${new Set(act.map(s=>s.family_no)).size} Families</span></div></div>
+ <div class="g4 mt stg">${stat('Total Students',act.length,'users',`<span class="b ok">${act.length} active</span> <span class="mu">${R('student').length-act.length} inactive</span>`)}${stat('Teaching Staff',R('staff').length,'cap','Registered staff')}${k!=='t'?stat('Collected This Month',monthCol,'wallet',mlabel(m),S.cfg.currency+' '):stat('Classes',R('class').length,'building','Active classes')}${k!=='t'?stat('Outstanding Fees',out,'alert',`${new Set(R('invoice').filter(i=>bal(i)>0).map(i=>i.fam)).size} families`,S.cfg.currency+' '):stat('Today Present',ta.P+ta.L,'check',`of ${ta.t} marked`)}</div>
+ <div class="g23 mt"><div class="card"><div class="ch2"><div><h3>${k==='t'?'Attendance Last Days':'Monthly Fee Collection'}</h3><p class="mu">Collection performance for the last 6 months</p></div><span class="b in">REVENUE</span></div>${k==='t'?'<div class="emp">Teachers ke liye fee data hidden hai</div>':areaChart(labels,vals)}</div>
+ <div class="card"><div class="ch2"><div><h3>Attendance Today</h3><p class="mu">${ta.t?'Aaj ki marked attendance':'Attendance not marked yet'}</p></div></div><div class="row" style="justify-content:space-around">${donut(ta.pct)}<div style="min-width:120px">${[['Present',ta.P,'#16a34a'],['Absent',ta.A,'#dc2626'],['Late',ta.L,'#f59e0b'],['Leave',ta.LV,'#6366f1']].map(x=>`<div class="row" style="justify-content:space-between;padding:6px 0"><span style="color:${x[2]};font-weight:600">${x[0]}</span><b>${x[1]}</b></div>`).join('')}</div></div></div></div>
+ <div class="g2 mt"><div class="card"><h3>Aaj ghair haazir</h3><div class="mt2">${absent.length?absent.slice(0,8).map(id=>{const s=byId('student',id);return s?`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--bd)"><b>${esc(s.name)}</b><span class="mu">${clsName(s.class_id)}</span><span class="sp"></span><a class="b er" href="#/family/${esc(s.family_no)}">Family ${esc(s.family_no)}</a></div>`:''}).join(''):'<p class="mu">Koi absent nahi ya attendance abhi nahi lagi</p>'}</div></div>
+ ${k!=='t'?`<div class="card"><h3>Recent Payments</h3><div class="mt2">${R('payment').slice().sort(by(p=>p.receipt_no,-1)).slice(0,6).map(p=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--bd)"><b>#${p.receipt_no}</b><span class="mu">Family ${esc(p.family_no)}</span><span class="sp"></span><b>${money(p.total)}</b></div>`).join('')||'<p class="mu">Abhi koi payment nahi</p>'}</div></div>`:`<div class="card"><h3>Quick Links</h3><div class="row mt2"><a class="btn" href="#/att-student">Attendance</a><a class="btn" href="#/homework">Homework</a><a class="btn" href="#/ex-marks">Marks Entry</a></div></div>`}</div>`};
+
+/* ================= students ================= */
+PG.students=()=>{
+ const f=U.st=U.st||{q:'',c:'',s:'active'};
+ const rows=()=>R('student').filter(s=>{const q=f.q.toLowerCase();return(!q||[s.name,s.father,s.reg,s.family_no,s.phone].some(x=>String(x||'').toLowerCase().includes(q)))&&(!f.c||s.class_id===f.c)&&(!f.s||(f.s==='active'?isActive(s):s.status===f.s))}).sort(by(s=>+s.reg||0));
+ CUR.tb=()=>{const r=rows();return `<p class="mu" style="margin-bottom:8px">${r.length} students</p>`+table([
+  {h:'Reg #',f:s=>s.reg},{h:'Student',f:s=>`<b>${esc(s.name)}</b><div class="mu" style="font-size:12px">${esc(s.gender||'')}</div>`},{h:'Father',f:s=>esc(s.father)},
+  {h:'Family #',f:s=>`<a class="b in" href="#/family/${esc(s.family_no)}">${esc(s.family_no)}</a>`},{h:'Class',f:s=>esc(clsName(s.class_id))},{h:'Phone',f:s=>esc(s.phone||'')},
+  {h:'Fee',f:s=>s.fee?money(s.fee):'<span class="mu">class fee</span>'},{h:'Status',f:s=>badge(s.status||'active',isActive(s)?'ok':'mu')},
+  {h:'',c:'r',f:s=>`<button class="btn sm sq" onclick="A.stuView('${s.id}')" title="View">${ic('eye','sm')}</button>${W('student')?` <button class="btn sm sq" onclick="A.stuEdit('${s.id}')">${ic('edit','sm')}</button> <button class="btn sm sq d" onclick="A.cDelS('${s.id}')">${ic('trash','sm')}</button>`:''}`}],r)};
+ return `<div class="ph"><div><h1>Students</h1><p>Search naam, father, reg, phone ya family number se</p></div><span class="sp"></span>
+ ${W('student')?`<button class="btn" onclick="A.promote()">${ic('ul','sm')} Promote</button><button class="btn" onclick="A.csvImp()">${ic('ul','sm')} Import CSV</button><button class="btn p" onclick="A.stuEdit()">${ic('plus','sm')} Add Student</button>`:''}</div>
+ <div class="row" style="margin-bottom:14px"><div class="qs" style="width:300px">${ic('search','sm')}<input placeholder="Search..." value="${esc(f.q)}" oninput="A.f('st','q',this.value)"></div>
+ <select class="in" style="width:190px" onchange="A.f('st','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select>
+ <select class="in" style="width:150px" onchange="A.f('st','s',this.value)">${[['active','Active'],['','All'],['inactive','Inactive'],['left','Left']].map(([a,b])=>`<option value="${a}" ${f.s===a?'selected':''}>${b}</option>`).join('')}</select></div><div id="tb">${CUR.tb()}</div>`};
+const stuFields=()=>[{k:'name',l:'Student Name',req:1},{k:'father',l:'Father Name',req:1},
+ {k:'family_no',l:'Family Number',h:'Khali chorein to nayi family number lag jayegi. Bhai behan ka same number likhein.'},{k:'reg',l:'Reg #',t:'number',h:'Auto'},
+ {k:'class_id',l:'Class',t:'select',o:classOpts,req:1},{k:'gender',l:'Gender',t:'select',o:['Male','Female'],noblank:1},
+ {k:'phone',l:'WhatsApp / Phone',t:'tel',ph:'03xx xxxxxxx'},{k:'dob',l:'Date of Birth',t:'date'},
+ {k:'admission',l:'Admission Date',t:'date',d:ymd()},{k:'fee',l:'Monthly Fee (override)',t:'number',h:'Khali = class ki fee structure'},
+ {k:'status',l:'Status',t:'select',o:[['active','Active'],['inactive','Inactive'],['left','Left / Passed out']],noblank:1,d:'active'},{k:'bform',l:'B-Form / CNIC'},
+ {k:'address',l:'Address',t:'textarea',w:'full'}];
+A.stuEdit=(id,preset)=>{const row=id?byId('student',id):null;
+ if(!R('class').length)return toast('Pehle School Setup mein classes add karein','wa');
+ formModal({title:row?'Edit Student':'Add Student',fields:stuFields(),vals:row||preset||{},wide:1,onSave:async v=>{
+  if(!v.reg)v.reg=row?.reg||nextNo('student','reg',1);
+  if(!v.family_no)v.family_no=String(nextNo('student','family_no',1));
+  const sib=famKids(v.family_no).find(s=>s.id!==row?.id);if(sib&&!v.father)v.father=sib.father;
+  await save('student',{...(row||{}),...v,family_no:String(v.family_no)});go(true);toast('Student save ho gaya')}})};
+A.cDelS=id=>confirmM('Student delete karna hai? Behtar hai ke status "Left" kar dein taake purana record rahe.',async()=>{await del('student',id);go(true)},'Delete');
+A.stuView=id=>{const s=byId('student',id);if(!s)return;const m=ymd().slice(0,7);
+ const a1=attAgg(monthStart(m),monthEnd(m))[id],a2=attAgg('2000-01-01','2999-12-31')[id];
+ const invs=R('invoice').filter(i=>i.student_id===id),due=invs.reduce((a,i)=>a+Math.max(0,bal(i)),0);
+ modal('Student Profile',`<div class="row" style="gap:16px"><div class="av" style="width:64px;height:64px;font-size:26px">${esc(s.name[0])}</div><div><h3>${esc(s.name)}</h3><span class="mu">${esc(clsName(s.class_id))} | Reg # ${s.reg}</span></div><span class="sp"></span><a class="btn p" href="#/family/${esc(s.family_no)}" onclick="closeM()">Family ${esc(s.family_no)}</a></div>
+ <div class="kv mt"><span>Father</span><b>${esc(s.father)}</b><span>Phone</span><b>${esc(s.phone||'-')}</b><span>Gender</span><b>${esc(s.gender||'-')}</b><span>Date of birth</span><b>${fdate(s.dob)||'-'}</b><span>Admission</span><b>${fdate(s.admission)||'-'}</b><span>Address</span><b>${esc(s.address||'-')}</b><span>Is mahine attendance</span><b>${a1?attPct(a1).toFixed(0)+'% ('+a1.P+'P '+a1.A+'A '+a1.L+'L '+a1.LV+'LV)':'-'}</b><span>Overall attendance</span><b>${a2?attPct(a2).toFixed(0)+'%':'-'}</b><span>Fees baqi</span><b style="color:${due?'var(--er)':'var(--ok)'}">${money(due)}</b></div>`,{foot:`${s.phone?`<a class="btn g" target="_blank" href="${waLink(s.phone,'Assalam o Alaikum '+s.father)}">${ic('wa','sm')} WhatsApp</a>`:''}${allowed('certificates')?`<a class="btn" href="#/certificates" onclick="U.cgPre='${id}';closeM()">${ic('award','sm')} Certificate</a>`:''}<button class="btn" onclick="closeM()">Close</button>`})};
+A.promote=()=>{
+ formModal({title:'Class Promote karein',fields:[{k:'from',l:'Kis class se',t:'select',o:classOpts,req:1},{k:'to',l:'Kis class mein',t:'select',o:[...classOpts(),['__left','Passed out / Left']],req:1}],label:'Promote',onSave:async v=>{
+  if(v.from===v.to)throw new Error('Dono class same hain');
+  const list=R('student').filter(s=>s.class_id===v.from&&isActive(s));if(!list.length)throw new Error('Is class mein active students nahi');
+  await new Promise((res,rej)=>confirmM(`${list.length} students move honge. Pakka?`,async()=>{try{for(const s of list)await save('student',{...s,...(v.to==='__left'?{status:'left'}:{class_id:v.to})});res()}catch(e){rej(e)}}));
+  go(true);toast('Promote ho gaya')}})};
+A.csvImp=()=>{
+ const m=modal('Students CSV Import',`<p class="mu">Pehli line header ho: <b>name,father,family_no,class,phone,gender,fee</b><br>class ka naam bilkul wahi likhein jo School Setup mein hai.</p><textarea class="in mt2" id="csvt" style="min-height:180px" placeholder="name,father,family_no,class,phone,gender,fee&#10;Ali Raza,Raza Khan,804,Class 5,03001234567,Male,1500"></textarea><input type="file" accept=".csv,.txt" class="mt2" id="csvf">`,{foot:`<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" id="csvgo">Import</button>`});
+ $('#csvf',m).onchange=e=>{const r=new FileReader();r.onload=()=>$('#csvt',m).value=r.result;r.readAsText(e.target.files[0])};
+ $('#csvgo',m).onclick=async()=>{
+  const lines=$('#csvt',m).value.trim().split(/\r?\n/);if(lines.length<2)return toast('Data nahi mila','wa');
+  const h=lines[0].split(',').map(x=>x.trim().toLowerCase());let nreg=nextNo('student','reg',1),nfam=nextNo('student','family_no',1);const items=[],bad=[];
+  lines.slice(1).forEach((ln,i)=>{const c=ln.split(',').map(x=>x.trim().replace(/^"|"$/g,''));const o={};h.forEach((k,j)=>o[k]=c[j]);if(!o.name){return}
+   const cl=R('class').find(x=>clsName(x.id).toLowerCase()===String(o.class||'').toLowerCase());if(!cl){bad.push(i+2);return}
+   items.push({name:o.name,father:o.father||'',family_no:String(o.family_no||nfam++),class_id:cl.id,phone:o.phone||'',gender:o.gender||'Male',fee:num(o.fee)||'',status:'active',admission:ymd(),reg:nreg++})});
+  if(!items.length)return toast('Koi valid row nahi (class naam check karein)','er');
+  await saveMany('student',items);closeM();go(true);toast(items.length+' students import hue'+(bad.length?`, ${bad.length} rows skip (class nahi mili)`:''))}};
+
+/* ================= family ================= */
+PG.family=()=>{
+ const f=CUR.arg||'';
+ let h=`<div class="ph"><div><h1>Family Lookup</h1><p>Family number likhein, saare bachon ka record ek saath</p></div></div>
+ <div class="card"><div class="row"><div class="qs" style="width:320px;background:var(--bg)">${ic('search','sm')}<input id="fnq" value="${esc(f)}" placeholder="Family number, jaise 804" onkeydown="if(event.key==='Enter')location.hash='#/family/'+this.value.trim()"></div><button class="btn p" onclick="location.hash='#/family/'+$('#fnq').value.trim()">Search</button></div></div>`;
+ if(!f)return h+`<div class="card mt"><h3>Families</h3><div class="mt2">${table([{h:'Family #',f:x=>`<a class="b in" href="#/family/${esc(x.f)}">${esc(x.f)}</a>`},{h:'Father',f:x=>esc(x.father)},{h:'Bachay',f:x=>x.n},{h:'Fees baqi',f:x=>x.b?`<b style="color:var(--er)">${money(x.b)}</b>`:badge('Clear','ok')}],
+  Object.values(R('student').filter(isActive).reduce((m,s)=>{const k=s.family_no;(m[k]=m[k]||{f:k,father:s.father,n:0,b:famBal(k)}).n++;return m},{})).sort(by(x=>+x.f||0)).slice(0,60))}</div></div>`;
+ const kids=famKids(f);
+ if(!kids.length)return h+`<div class="card mt emp">Family # ${esc(f)} ka koi student nahi mila</div>`;
+ const m=ymd().slice(0,7),agg=attAgg(monthStart(m),monthEnd(m)),tot=famBal(f),ph=famPhone(f);
+ const invs=R('invoice').filter(i=>String(i.fam)===String(f)).sort(by(i=>i.month,-1));
+ const pays=R('payment').filter(p=>String(p.family_no)===String(f)).sort(by(p=>p.receipt_no,-1));
+ const canPay=W('payment');
+ return h+`<div class="card mt tilt"><div class="row"><div class="av" style="width:58px;height:58px;font-size:22px">${esc(f)}</div><div><h3>Family # ${esc(f)}</h3><div class="mu">Father: <b style="color:var(--tx)">${esc(kids[0].father)}</b> | ${kids.length} bachay | ${esc(ph||'phone nahi')}</div></div><span class="sp"></span>
+ <div style="text-align:right"><div class="mu">Total fees baqi</div><div style="font-size:28px;font-weight:800;color:${tot?'var(--er)':'var(--ok)'}">${money(tot)}</div></div></div>
+ <div class="row mt">${canPay?`<button class="btn p" onclick="A.collect('${esc(f)}')">${ic('wallet','sm')} Fee Collect (ek receipt)</button>`:''}${allowed('fee-voucher')?`<button class="btn" onclick="A.voucherFam('${esc(f)}')">${ic('file','sm')} Fee Voucher</button>`:''}<button class="btn" onclick="A.famStatement('${esc(f)}')">${ic('print','sm')} Family Statement</button>${ph&&tot?`<a class="btn g" target="_blank" href="${waLink(ph,waMsg(S.cfg.wa.fee,{father:kids[0].father,family:f,amount:money(tot)}))}">${ic('wa','sm')} Fee Reminder</a>`:''}${W('student')?`<button class="btn" onclick="A.stuEdit(null,{family_no:'${esc(f)}',father:'${esc(kids[0].father)}',phone:'${esc(ph)}',address:'${esc(kids[0].address||'').replace(/\n/g,' ')}'})">${ic('plus','sm')} Sibling add karein</button>`:''}</div></div>
+ <div class="g3 mt stg">${kids.map(s=>{const a=agg[s.id],p=attPct(a),b=R('invoice').filter(i=>i.student_id===s.id).reduce((x,i)=>x+Math.max(0,bal(i)),0);return `<div class="kid tilt"><div class="row"><div class="av">${esc(s.name[0])}</div><div><b>${esc(s.name)}</b><div class="mu" style="font-size:12.5px">${esc(clsName(s.class_id))} | Reg ${s.reg}</div></div><span class="sp"></span><button class="btn sm sq" onclick="A.stuView('${s.id}')">${ic('eye','sm')}</button></div>
+ <div class="mt2 mu" style="font-size:12.5px">Is mahine attendance</div><div class="row"><div class="bar sp"><i style="width:${p}%;background:${pcol(p)}"></i></div><b>${a?p.toFixed(0)+'%':'-'}</b></div>
+ <div class="row mt2" style="justify-content:space-between"><span class="mu">${a?`${a.P}P ${a.A}A ${a.L}L ${a.LV}LV`:'attendance nahi'}</span><b style="color:${b?'var(--er)':'var(--ok)'}">${b?money(b):'Fees clear'}</b></div></div>`}).join('')}</div>
+ <div class="g2 mt"><div class="card"><h3>Invoices</h3><div class="mt2">${table([{h:'Month',f:i=>mlabel(i.month)||esc(i.month)},{h:'Student',f:i=>esc(stuName(i.student_id))},{h:'Net',f:i=>money(num(i.amount)-num(i.discount))},{h:'Baqi',f:i=>money(Math.max(0,bal(i)))},{h:'',f:i=>badge(...invStatus(i))}],invs.slice(0,30),'Koi invoice nahi')}</div></div>
+ <div class="card"><h3>Receipts</h3><div class="mt2">${table([{h:'#',f:p=>p.receipt_no},{h:'Date',f:p=>fdate(p.date)},{h:'Amount',f:p=>p.refunded?`<s>${money(p.total)}</s> ${badge('Refunded','wa')}`:money(p.total)},{h:'',c:'r',f:p=>`<button class="btn sm sq" onclick="A.rcpPrint('${p.id}')">${ic('print','sm')}</button>`}],pays.slice(0,20),'Koi payment nahi')}</div></div></div>`};
+
+/* ================= classes / staff / homework / ptm ================= */
+PG['set-classes']=()=>crud({id:'set-classes',type:'class',title:'Classes & Subjects',sub:'Classes banayein aur subjects likhein (marks entry mein kaam aayenge)',btn:'Add Class',
+ search:r=>r.name+' '+r.section,sort:by(r=>clsName(r.id)),
+ cols:[{h:'Class',f:r=>`<b>${esc(clsName(r.id))}</b>`},{h:'Class Teacher',f:r=>esc(byId('staff',r.teacher)?.name||'-')},{h:'Subjects',f:r=>esc(r.subjects||'-')},{h:'Students',f:r=>R('student').filter(s=>s.class_id===r.id&&isActive(s)).length}],
+ fields:()=>[{k:'name',l:'Class Name',req:1,ph:'Class 5'},{k:'section',l:'Section',ph:'A'},{k:'teacher',l:'Class Teacher',t:'select',o:staffOpts},{k:'subjects',l:'Subjects (comma se)',w:'full',t:'textarea',ph:'English, Urdu, Maths, Science, Islamiat'}]});
+const ROLESTAFF=['Teacher','Principal','Vice Principal','Accountant','Clerk','Helper','Driver','Other'];
+PG['staff-list']=()=>crud({id:'staff-list',type:'staff',title:'Teacher & Staff',sub:'Teachers aur staff ka record',btn:'Add Staff',
+ search:r=>[r.name,r.phone,r.role,r.cnic].join(' '),sort:by(r=>r.name),
+ cols:[{h:'Name',f:r=>`<b>${esc(r.name)}</b>`},{h:'Role',f:r=>esc(r.role||'')},{h:'Phone',f:r=>esc(r.phone||'')},{h:'Qualification',f:r=>esc(r.qualification||'')},{h:'Salary',f:r=>r.salary?money(r.salary):'-'},{h:'Joining',f:r=>fdate(r.joining)},{h:'Status',f:r=>badge(r.status||'active',r.status==='left'?'mu':'ok')}],
+ fields:()=>[{k:'name',l:'Name',req:1},{k:'role',l:'Role',t:'select',o:ROLESTAFF,noblank:1},{k:'phone',l:'Phone',t:'tel'},{k:'cnic',l:'CNIC'},{k:'qualification',l:'Qualification'},{k:'salary',l:'Salary',t:'number'},{k:'joining',l:'Joining Date',t:'date'},{k:'status',l:'Status',t:'select',o:[['active','Active'],['left','Left']],noblank:1,d:'active'},{k:'address',l:'Address',t:'textarea',w:'full'}]});
+PG.homework=()=>crud({id:'homework',type:'homework',title:'Homework',sub:'Class ka roz ka kaam',btn:'Add Homework',cf:'class_id',
+ search:r=>[r.title,r.subject,r.details].join(' '),sort:by(r=>r.date,-1),
+ cols:[{h:'Date',f:r=>fdate(r.date)},{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Subject',f:r=>esc(r.subject||'')},{h:'Title',f:r=>`<b>${esc(r.title)}</b><div class="mu" style="font-size:12.5px">${esc(r.details||'')}</div>`},{h:'Due',f:r=>fdate(r.due)}],
+ rowActions:r=>{const ks=R('student').filter(s=>s.class_id===r.class_id&&isActive(s)&&s.phone);return ks.length?`<button class="btn sm sq g" title="WhatsApp parents" onclick="A.hwWA('${r.id}')">${ic('wa','sm')}</button> `:''},
+ fields:()=>[{k:'class_id',l:'Class',t:'select',o:classOpts,req:1},{k:'subject',l:'Subject'},{k:'title',l:'Title',req:1,w:'full'},{k:'details',l:'Details',t:'textarea',w:'full'},{k:'date',l:'Date',t:'date',d:ymd()},{k:'due',l:'Due Date',t:'date'}]});
+A.hwWA=id=>{const h=byId('homework',id);waQueue(R('student').filter(s=>s.class_id===h.class_id&&isActive(s)).map(s=>({phone:s.phone,label:s.name,text:`Assalam o Alaikum ${s.father}, ${S.cfg.schoolName}: ${s.name} ka homework (${h.subject||''}): ${h.title}. ${h.details||''} ${h.due?'Due: '+fdate(h.due):''}`})))};
+PG.ptm=()=>crud({id:'ptm',type:'ptm',title:'Parent-Teacher Meetings',sub:'Meetings ka schedule aur notes',btn:'Schedule Meeting',
+ search:r=>[r.family_no,r.topic,r.notes].join(' '),sort:by(r=>r.date,-1),
+ cols:[{h:'Date',f:r=>fdate(r.date)+' '+esc(r.time||'')},{h:'Family #',f:r=>r.family_no?`<a class="b in" href="#/family/${esc(r.family_no)}">${esc(r.family_no)}</a>`:'All'},{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Topic',f:r=>esc(r.topic||'')},{h:'Status',f:r=>badge(r.status||'scheduled',r.status==='done'?'ok':'wa')}],
+ rowActions:r=>{const p=r.family_no?famPhone(r.family_no):'';return p?`<a class="btn sm sq g" target="_blank" href="${waLink(p,`Assalam o Alaikum, ${S.cfg.schoolName} mein Parent-Teacher meeting ${fdate(r.date)} ${r.time||''} ko hai. Mozu: ${r.topic||''}. Tashreef layein.`)}">${ic('wa','sm')}</a> `:''},
+ fields:()=>[{k:'date',l:'Date',t:'date',req:1,d:ymd()},{k:'time',l:'Time',t:'time'},{k:'class_id',l:'Class',t:'select',o:classOpts},{k:'family_no',l:'Family # (khali = sab)'},{k:'topic',l:'Topic',w:'full'},{k:'status',l:'Status',t:'select',o:[['scheduled','Scheduled'],['done','Done'],['cancelled','Cancelled']],noblank:1,d:'scheduled'},{k:'notes',l:'Notes',t:'textarea',w:'full'}]});
+
+/* ================= attendance ================= */
+function attPage(kind){
+ const isS=kind==='student',type=isS?'attendance':'staff_attendance';
+ const st=U['as_'+kind]=U['as_'+kind]||{c:'',d:ymd()};
+ const classes=R('class').slice().sort(by(c=>clsName(c.id)));
+ if(isS&&!st.c&&classes[0])st.c=classes[0].id;
+ const list=()=>isS?R('student').filter(s=>s.class_id===st.c&&isActive(s)).sort(by(s=>+s.reg||0)):R('staff').filter(s=>s.status!=='left');
+ const existing=()=>R(type).find(r=>r.date===st.d&&(!isS||r.class_id===st.c));
+ const key=st.c+'|'+st.d;
+ if(st._k!==key){st._k=key;st.e={...(existing()?.entries||{})};list().forEach(x=>{if(!st.e[x.id])st.e[x.id]='P'})}
+ CUR.tb=()=>{const l=list(),c={P:0,A:0,L:0,LV:0};l.forEach(x=>c[st.e[x.id]||'P']++);
+  return `<div class="row" style="margin-bottom:12px"><span class="b ok">Present ${c.P}</span><span class="b er">Absent ${c.A}</span><span class="b wa">Late ${c.L}</span><span class="b in">Leave ${c.LV}</span><span class="sp"></span>${existing()?badge('Is din ki attendance pehle se lagi hai (edit ho rahi hai)','wa'):''}</div>`+
+  table([{h:'#',f:(x,i)=>i+1},{h:isS?'Student':'Staff',f:x=>`<b>${esc(x.name)}</b><div class="mu" style="font-size:12px">${esc(isS?x.father:x.role)}</div>`},{h:'Mark',f:x=>['P','A','L','LV'].map(v=>`<button class="ab ${v} ${st.e[x.id]===v?'on':''}" onclick="A.mk('${kind}','${x.id}','${v}')">${v}</button>`).join(' ')}],l,isS?'Is class mein students nahi':'Staff add karein')};
+ const can=W(type);
+ return `<div class="ph"><div><h1>${isS?'Student Attendance':'Teacher / Staff Attendance'}</h1><p>P = Present, A = Absent, L = Late, LV = Leave</p></div><span class="sp"></span>${can?`<button class="btn" onclick="A.allP('${kind}')">${ic('check','sm')} Sab Present</button><button class="btn p" onclick="A.attSave('${kind}')">${ic('check','sm')} Save Attendance</button>`:''}</div>
+ <div class="row" style="margin-bottom:14px">${isS?`<select class="in" style="width:220px" onchange="A.fr('as_${kind}','c',this.value)">${classes.map(c=>`<option value="${c.id}" ${st.c===c.id?'selected':''}>${esc(clsName(c.id))}</option>`).join('')}</select>`:''}<input type="date" class="in" style="width:190px" value="${st.d}" onchange="A.fr('as_${kind}','d',this.value)"></div><div id="tb">${CUR.tb()}</div>`}
+PG['att-student']=()=>attPage('student');PG['att-staff']=()=>attPage('staff');
+A.mk=(kind,id,v)=>{U['as_'+kind].e[id]=v;$('#tb').innerHTML=CUR.tb()};
+A.allP=kind=>{const st=U['as_'+kind];Object.keys(st.e).forEach(k=>st.e[k]='P');$('#tb').innerHTML=CUR.tb()};
+A.attSave=async kind=>{
+ const isS=kind==='student',type=isS?'attendance':'staff_attendance',st=U['as_'+kind];
+ const ids=isS?R('student').filter(s=>s.class_id===st.c&&isActive(s)).map(s=>s.id):R('staff').filter(s=>s.status!=='left').map(s=>s.id);
+ if(!ids.length)return toast('Koi record nahi','wa');
+ const entries={};ids.forEach(i=>entries[i]=st.e[i]||'P');
+ const ex=R(type).find(r=>r.date===st.d&&(!isS||r.class_id===st.c));
+ await save(type,{...(ex||{}),date:st.d,...(isS?{class_id:st.c}:{}),entries});
+ const ab=Object.values(entries).filter(x=>x==='A').length;
+ toast('Attendance save ho gayi',ab?'ok':'ok',isS&&ab?{label:`${ab} absent: WhatsApp bhejein`,fn:()=>{U.aa=U.aa||{};U.aa.d=st.d;U.aa.c=st.c;location.hash='#/att-alerts'}}:null);go(true)};
+
+PG['att-report']=()=>{
+ const f=U.ar=U.ar||{mode:'monthly',c:'',m:ymd().slice(0,7),d:ymd()};if(!f.c&&R('class')[0])f.c=R('class')[0].id;
+ let body='';
+ if(f.mode==='daily'){
+  const recs=R('attendance').filter(r=>r.date===f.d);
+  body=table([{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Present',f:r=>Object.values(r.entries).filter(x=>x==='P').length},{h:'Absent',f:r=>Object.values(r.entries).filter(x=>x==='A').length},{h:'Late',f:r=>Object.values(r.entries).filter(x=>x==='L').length},{h:'Leave',f:r=>Object.values(r.entries).filter(x=>x==='LV').length},{h:'Absentees',f:r=>esc(Object.entries(r.entries).filter(([k,v])=>v==='A').map(([k])=>stuName(k)).join(', ')||'-')}],recs,'Is din koi attendance nahi lagi');
+ }else{
+  const m=f.m,n=daysIn(m),recs={};R('attendance').filter(r=>r.class_id===f.c&&r.date.startsWith(m)).forEach(r=>recs[r.date]=r.entries);
+  const sts=R('student').filter(s=>s.class_id===f.c&&isActive(s)).sort(by(s=>+s.reg||0));const days=Object.keys(recs).length;
+  body=`<div class="tw"><table><thead><tr><th>Student</th>${Array.from({length:n},(_,i)=>`<th class="c" style="padding:12px 4px">${i+1}</th>`).join('')}<th>P</th><th>A</th><th>L</th><th>LV</th><th>%</th></tr></thead><tbody>${sts.map(s=>{const c={P:0,A:0,L:0,LV:0,t:0};const cells=Array.from({length:n},(_,i)=>{const d=m+'-'+pad(i+1,2),v=recs[d]?.[s.id];if(v){c[v]++;c.t++}return `<td class="c" style="padding:6px 2px">${v?`<span class="cl ${v}">${v==='LV'?'V':v}</span>`:'<span class="cl N">·</span>'}</td>`}).join('');return `<tr><td style="white-space:nowrap"><b>${esc(s.name)}</b></td>${cells}<td>${c.P}</td><td>${c.A}</td><td>${c.L}</td><td>${c.LV}</td><td><b style="color:${pcol(c.t?(c.P+c.L)/c.t*100:0)}">${c.t?Math.round((c.P+c.L)/c.t*100):'-'}%</b></td></tr>`}).join('')||`<tr><td colspan="${n+6}" class="emp">Students nahi</td></tr>`}</tbody></table></div><p class="mu mt2">Is mahine ${days} din ki attendance lagi hai. V = Leave</p>`}
+ return `<div class="ph"><div><h1>Daily / Monthly Reports</h1><p>Attendance reports</p></div><span class="sp"></span><button class="btn" onclick="A.prArea()">${ic('print','sm')} Print</button></div>
+ <div class="tabs">${['daily','monthly'].map(x=>`<div class="tab ${f.mode===x?'on':''}" onclick="A.fr('ar','mode','${x}')">${x==='daily'?'Daily Report':'Monthly Report'}</div>`).join('')}</div>
+ <div class="row" style="margin-bottom:14px">${f.mode==='daily'?`<input type="date" class="in" style="width:190px" value="${f.d}" onchange="A.fr('ar','d',this.value)">`:`<select class="in" style="width:220px" onchange="A.fr('ar','c',this.value)">${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select><input type="month" class="in" style="width:190px" value="${f.m}" onchange="A.fr('ar','m',this.value)">`}</div><div id="rep">${body}</div>`};
+A.prArea=()=>{const t=$('#rep')||$('#tb');printHTML(`<div class="doc">${docHead($('#ptitle').textContent)}${t.innerHTML}</div>`,true)};
+
+PG['att-pct']=()=>{
+ const f=U.ap=U.ap||{c:'',from:ymd().slice(0,7)+'-01',to:ymd(),below:''};
+ CUR.tb=()=>{const ag=attAgg(f.from,f.to,f.c||null);
+  const rows=R('student').filter(s=>isActive(s)&&(!f.c||s.class_id===f.c)).map(s=>({s,a:ag[s.id]})).filter(x=>x.a).map(x=>({...x,p:attPct(x.a)})).filter(x=>!f.below||x.p<+f.below).sort(by(x=>x.p));
+  return table([{h:'Student',f:x=>`<b>${esc(x.s.name)}</b>`},{h:'Class',f:x=>esc(clsName(x.s.class_id))},{h:'Days',f:x=>x.a.days},{h:'P',f:x=>x.a.P},{h:'A',f:x=>x.a.A},{h:'L',f:x=>x.a.L},{h:'LV',f:x=>x.a.LV},{h:'Percentage',f:x=>`<div class="row"><div class="bar sp"><i style="width:${x.p}%;background:${pcol(x.p)}"></i></div><b style="color:${pcol(x.p)}">${x.p.toFixed(1)}%</b></div>`}],rows,'Is muddat ki attendance nahi')};
+ return `<div class="ph"><div><h1>Attendance Percentage</h1><p>Late ko present gina jata hai</p></div><span class="sp"></span><button class="btn" onclick="A.prArea()">${ic('print','sm')} Print</button></div>
+ <div class="row" style="margin-bottom:14px"><select class="in" style="width:200px" onchange="A.f('ap','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select><input type="date" class="in" style="width:170px" value="${f.from}" onchange="A.f('ap','from',this.value)"><input type="date" class="in" style="width:170px" value="${f.to}" onchange="A.f('ap','to',this.value)"><input type="number" class="in" style="width:170px" placeholder="% se kam wale" value="${f.below}" oninput="A.f('ap','below',this.value)"></div><div id="tb">${CUR.tb()}</div>`};
+
+PG['att-alerts']=()=>{
+ const f=U.aa=U.aa||{};f.d=f.d||ymd();f.c=f.c||'';f.A=f.A!==false;f.L=!!f.L;f.LV=!!f.LV;
+ CUR.tb=()=>{const items=alertItems(f);
+  return `<div class="row" style="margin-bottom:12px"><b>${items.length}</b> messages tayyar${items.some(i=>i.phone)?`<span class="sp"></span><button class="btn g" onclick="A.aaAll()">${ic('wa','sm')} Sab ko bhejein (ek ek kar ke)</button>`:''}</div>`+
+  table([{h:'Student',f:x=>`<b>${esc(x.s.name)}</b><div class="mu" style="font-size:12px">Family ${esc(x.s.family_no)}</div>`},{h:'Class',f:x=>esc(clsName(x.s.class_id))},{h:'Status',f:x=>badge(x.st,x.st==='absent'?'er':'wa')},{h:'Phone',f:x=>esc(x.phone||'-')},{h:'Message',f:x=>`<span class="mu" style="font-size:12.5px">${esc(x.text.slice(0,70))}...</span>`},{h:'',c:'r',f:x=>x.phone?`<a class="btn sm g" target="_blank" href="${waLink(x.phone,x.text)}">${ic('wa','sm')} Send</a>`:'<span class="mu">no phone</span>'}],items,'Is din/class ka koi absent nahi ya attendance nahi lagi')};
+ return `<div class="ph"><div><h1>WhatsApp / SMS Alerts</h1><p>Ghair haazir bachon ke walidain ko WhatsApp message</p></div></div>
+ <div class="row" style="margin-bottom:14px"><input type="date" class="in" style="width:180px" value="${f.d}" onchange="A.f('aa','d',this.value)"><select class="in" style="width:200px" onchange="A.f('aa','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select>
+ ${[['A','Absent'],['L','Late'],['LV','Leave']].map(([k,l])=>`<label class="row" style="cursor:pointer"><input type="checkbox" ${f[k]?'checked':''} onchange="A.f('aa','${k}',this.checked)"> ${l}</label>`).join('')}</div>
+ <p class="mu" style="margin-bottom:12px">Message template: School Setup &gt; WhatsApp Settings mein badal sakte hain.</p><div id="tb">${CUR.tb()}</div>`};
+function alertItems(f){const out=[];const lab={A:'absent',L:'late',LV:'on leave'};
+ R('attendance').filter(r=>r.date===f.d&&(!f.c||r.class_id===f.c)).forEach(r=>Object.entries(r.entries||{}).forEach(([sid,v])=>{if(!f[v]||v==='P')return;const s=byId('student',sid);if(!s)return;const phone=s.phone||famPhone(s.family_no);out.push({s,st:lab[v],phone,text:waMsg(S.cfg.wa.absent,{father:s.father,name:s.name,class:clsName(s.class_id),date:fdate(f.d),status:lab[v],family:s.family_no})})}));return out}
+A.aaAll=()=>waQueue(alertItems(U.aa).map(x=>({phone:x.phone,text:x.text,label:x.s.name+' ('+x.st+')'})));
+</script>
+<script>
+/* ================= FEES ================= */
+const classFee=cid=>(R('fee_structure').find(x=>x.class_id===cid)?.items||[]).reduce((a,i)=>a+num(i.a),0);
+const stuItems=s=>{if(num(s.fee)>0)return [{n:'Monthly Fee',a:num(s.fee)}];const it=(R('fee_structure').find(x=>x.class_id===s.class_id)?.items||[]).filter(i=>num(i.a)>0);return it.map(i=>({n:i.n,a:num(i.a)}))};
+const invNet=i=>num(i.amount)-num(i.discount);
+const invDesc=i=>(i.title||'Fee')+(i.month?' ('+mlabel(i.month)+')':'');
+const methodOpts=()=>(S.cfg.methods||[]).map(m=>m.name);
+
+PG['fee-structure']=()=>{
+ const rows=R('class').slice().sort(by(c=>clsName(c.id)));
+ return `<div class="ph"><div><h1>Fee Structure</h1><p>Har class ki monthly fee ke items (tuition, lab, transport...)</p></div></div>`+table([
+  {h:'Class',f:c=>`<b>${esc(clsName(c.id))}</b>`},
+  {h:'Fee Items',f:c=>{const it=R('fee_structure').find(x=>x.class_id===c.id)?.items||[];return it.length?it.map(i=>`<span class="b in" style="margin:2px">${esc(i.n)}: ${money(i.a)}</span>`).join(''):'<span class="mu">Set nahi</span>'}},
+  {h:'Monthly Total',f:c=>`<b>${money(classFee(c.id))}</b>`},
+  {h:'',c:'r',f:c=>W('fee_structure')?`<button class="btn sm" onclick="A.fsEdit('${c.id}')">${ic('edit','sm')} Edit</button>`:''}],rows,'Pehle School Setup mein classes add karein')};
+A.fsEdit=cid=>{
+ const fs=R('fee_structure').find(x=>x.class_id===cid);let items=(fs?.items||[{n:'Tuition Fee',a:''}]).map(x=>({...x}));
+ const m=modal('Fee Structure: '+esc(clsName(cid)),'<div id="fsr"></div><button class="btn sm mt2" id="fsa">+ Item add karein</button>',{foot:`<button class="btn" onclick="closeM()">Cancel</button><button class="btn p" id="fss">Save</button>`});
+ const draw=()=>{$('#fsr',m).innerHTML=items.map((x,i)=>`<div class="row" style="margin-bottom:8px"><input class="in sp" data-k="n" data-i="${i}" placeholder="Item (Tuition Fee)" value="${esc(x.n)}"><input class="in" style="width:140px" type="number" data-k="a" data-i="${i}" placeholder="Amount" value="${esc(x.a)}"><button class="btn sm sq d" data-del="${i}">${ic('trash','sm')}</button></div>`).join('');
+  $$('#fsr input',m).forEach(e=>e.oninput=()=>{items[+e.dataset.i][e.dataset.k]=e.value});$$('[data-del]',m).forEach(b=>b.onclick=()=>{items.splice(+b.dataset.del,1);draw()})};
+ draw();$('#fsa',m).onclick=()=>{items.push({n:'',a:''});draw()};
+ $('#fss',m).onclick=async()=>{items=items.filter(x=>x.n&&num(x.a)>0).map(x=>({n:x.n,a:num(x.a)}));await save('fee_structure',{...(fs||{}),class_id:cid,items});closeM();go(true);toast('Fee structure save ho gaya')}};
+
+PG['fee-invoices']=()=>{
+ const f=U.fi=U.fi||{m:ymd().slice(0,7),c:'',s:'',q:''};
+ CUR.tb=()=>{const rows=R('invoice').filter(i=>(!f.m||i.month===f.m)&&(!f.c||i.class_id===f.c)&&(!f.s||invStatus(i)[0]===f.s)&&(!f.q||(stuName(i.student_id)+' '+i.fam).toLowerCase().includes(f.q.toLowerCase()))).sort(by(i=>+i.fam||0));
+  const tot=rows.reduce((a,i)=>a+invNet(i),0),pd=rows.reduce((a,i)=>a+num(i.paid),0);
+  return `<div class="row" style="margin-bottom:10px"><span class="b in">${rows.length} invoices</span><span class="b mu">Total ${money(tot)}</span><span class="b ok">Wasool ${money(pd)}</span><span class="b er">Baqi ${money(tot-pd)}</span></div>`+table([
+  {h:'Student',f:i=>`<b>${esc(stuName(i.student_id))}</b>`},{h:'Family',f:i=>`<a class="b in" href="#/family/${esc(i.fam)}">${esc(i.fam)}</a>`},{h:'Class',f:i=>esc(clsName(i.class_id))},{h:'Description',f:i=>esc(invDesc(i))},
+  {h:'Net',f:i=>money(invNet(i))},{h:'Paid',f:i=>money(i.paid)},{h:'Balance',f:i=>money(Math.max(0,bal(i)))},{h:'Status',f:i=>badge(...invStatus(i))},
+  {h:'',c:'r',f:i=>`${W('invoice')?`<button class="btn sm sq" title="Discount" onclick="A.invDisc('${i.id}')">${ic('pct','sm')}</button> <button class="btn sm sq d" onclick="A.invDel('${i.id}')">${ic('trash','sm')}</button>`:''}`}],rows,'Is mahine ke invoices nahi. "Generate Invoices" dabayein.')};
+ return `<div class="ph"><div><h1>Fee Invoices</h1><p>Monthly aur custom invoices</p></div><span class="sp"></span>${W('invoice')?`<button class="btn" onclick="A.customInv()">${ic('plus','sm')} Custom Invoice</button><button class="btn p" onclick="A.genInv()">${ic('file','sm')} Generate Invoices</button>`:''}</div>
+ <div class="row" style="margin-bottom:14px"><input type="month" class="in" style="width:170px" value="${f.m}" onchange="A.f('fi','m',this.value)"><select class="in" style="width:190px" onchange="A.f('fi','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}">${esc(b)}</option>`).join('')}</select><select class="in" style="width:140px" onchange="A.f('fi','s',this.value)"><option value="">All status</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select><div class="qs" style="width:240px">${ic('search','sm')}<input placeholder="Student / family #" oninput="A.f('fi','q',this.value)"></div></div><div id="tb">${CUR.tb()}</div>`};
+A.genInv=()=>formModal({title:'Monthly Invoices Generate',fields:[{k:'month',l:'Month',t:'month',d:ymd().slice(0,7),req:1},{k:'class_id',l:'Class',t:'select',o:[['','All classes'],...classOpts()],noblank:1,h:'Jin students ka invoice pehle se bana hai unhein skip kiya jayega'}],label:'Generate',onSave:async v=>{
+ const ex=new Set(R('invoice').filter(i=>i.kind==='monthly').map(i=>i.student_id+'|'+i.month));let skip=0;const list=[];
+ R('student').filter(s=>isActive(s)&&(!v.class_id||s.class_id===v.class_id)).forEach(s=>{if(ex.has(s.id+'|'+v.month))return;const it=stuItems(s);const amt=it.reduce((a,x)=>a+x.a,0);if(!amt){skip++;return}
+  list.push({student_id:s.id,fam:String(s.family_no),class_id:s.class_id,month:v.month,title:'Monthly Fee',kind:'monthly',items:it,amount:amt,discount:0,paid:0,date:ymd()})});
+ if(!list.length)throw new Error('Koi naya invoice nahi bana'+(skip?` (${skip} students ki fee set nahi)`:''));
+ await saveMany('invoice',list);go(true);toast(`${list.length} invoices ban gaye`+(skip?`, ${skip} skip (fee set nahi)`:''))}});
+A.customInv=()=>formModal({title:'Custom Invoice',fields:[{k:'scope',l:'Kis ke liye',t:'select',o:[['one','Ek student'],['class','Poori class'],['all','Sab students']],noblank:1},{k:'student_id',l:'Student (agar ek student)',t:'select',o:()=>R('student').filter(isActive).map(s=>[s.id,`${s.name} (Fam ${s.family_no})`])},{k:'class_id',l:'Class (agar poori class)',t:'select',o:classOpts},{k:'title',l:'Description',req:1,ph:'Exam Fee / Admission Fee / Books'},{k:'month',l:'Month',t:'month',d:ymd().slice(0,7)},{k:'amount',l:'Amount',t:'number',req:1}],onSave:async v=>{
+ const sts=v.scope==='one'?[byId('student',v.student_id)]:R('student').filter(s=>isActive(s)&&(v.scope==='all'||s.class_id===v.class_id));
+ const l=sts.filter(Boolean).map(s=>({student_id:s.id,fam:String(s.family_no),class_id:s.class_id,month:v.month,title:v.title,kind:'custom',items:[{n:v.title,a:num(v.amount)}],amount:num(v.amount),discount:0,paid:0,date:ymd()}));
+ if(!l.length)throw new Error('Student/class chunein');await saveMany('invoice',l);go(true);toast(l.length+' invoices ban gaye')}});
+A.invDisc=id=>{const i=byId('invoice',id);formModal({title:'Discount / Concession',fields:[{k:'discount',l:'Discount amount',t:'number',d:i.discount||0}],onSave:async v=>{await save('invoice',{...i,discount:num(v.discount)});go(true)}})};
+A.invDel=id=>confirmM('Invoice delete karna hai?',async()=>{const i=byId('invoice',id);if(num(i.paid)>0){toast('Is invoice par payment ho chuki hai, delete nahi ho sakta','er');return}await del('invoice',id);go(true)},'Delete');
+
+/* ----- collect ----- */
+A.collect=fam=>{
+ const kids=famKids(fam),invs=R('invoice').filter(i=>String(i.fam)===String(fam)&&bal(i)>0).sort(by(i=>i.month));
+ if(!invs.length)return toast('Is family ka koi baqaya invoice nahi. Pehle invoice generate karein','wa');
+ const body=`<div class="row" style="margin-bottom:12px"><b>Father: ${esc(kids[0]?.father||'')}</b><span class="mu">${kids.map(k=>esc(k.name)).join(', ')}</span></div>
+ <div class="tw"><table id="ct"><thead><tr><th></th><th>Student</th><th>Description</th><th>Baqi</th><th>Ada karein</th></tr></thead><tbody>${invs.map(i=>`<tr data-id="${i.id}"><td><input type="checkbox" class="ck" checked></td><td><b>${esc(stuName(i.student_id))}</b></td><td>${esc(invDesc(i))}</td><td>${money(bal(i))}</td><td><input type="number" class="in amt" style="width:120px" value="${bal(i)}" min="0" max="${bal(i)}"></td></tr>`).join('')}</tbody></table></div>
+ <div class="fg mt"><div><label class="l">Payment method</label><select class="in" id="cm">${methodOpts().map(x=>`<option>${esc(x)}</option>`).join('')}</select></div><div><label class="l">Date</label><input type="date" class="in" id="cd" value="${ymd()}"></div><div class="full"><label class="l">Note (optional)</label><input class="in" id="cn"></div></div>
+ <div class="row mt" style="justify-content:space-between;font-size:20px"><span>Total wasool:</span><b id="ctot" style="color:var(--p)"></b></div>`;
+ const m=modal(`Fee Collect: Family ${esc(fam)}`,body,{wide:1,foot:`<button class="btn" onclick="closeM()">Cancel</button><button class="btn" id="c1">Save only</button><button class="btn p" id="c2">${ic('print','sm')} Save & Print Receipt</button>`});
+ const rec=()=>{let t=0;$$('tbody tr',m).forEach(tr=>{if($('.ck',tr).checked)t+=Math.min(num($('.amt',tr).value),bal(byId('invoice',tr.dataset.id)))});$('#ctot',m).textContent=money(t);return t};
+ $$('.ck,.amt',m).forEach(e=>e.oninput=e.onchange=rec);rec();
+ const run=async pr=>{
+  const lines=[];$$('tbody tr',m).forEach(tr=>{if(!$('.ck',tr).checked)return;const inv=byId('invoice',tr.dataset.id);const a=Math.min(num($('.amt',tr).value),bal(inv));if(a>0)lines.push({invoice_id:inv.id,student_id:inv.student_id,amount:a,title:inv.title,month:inv.month})});
+  if(!lines.length)return toast('Koi amount nahi','wa');
+  $('#c1',m).disabled=$('#c2',m).disabled=true;
+  try{const total=lines.reduce((a,l)=>a+l.amount,0);
+   const p=await save('payment',{receipt_no:nextNo('payment','receipt_no',1001),family_no:String(fam),date:$('#cd',m).value,method:$('#cm',m).value,total,lines,note:$('#cn',m).value});
+   for(const l of lines){const inv=byId('invoice',l.invoice_id);await save('invoice',{...inv,paid:num(inv.paid)+l.amount})}
+   closeM();go(true);const ph=famPhone(fam);
+   toast(`Receipt #${p.receipt_no} bani: ${money(total)}`,'ok',ph?{label:'WhatsApp receipt',fn:()=>window.open(waLink(ph,waMsg(S.cfg.wa.receipt,{father:kids[0]?.father,family:fam,amount:money(total),receipt:p.receipt_no})),'_blank')}:null);
+   if(pr)printHTML(receiptHTML(p));
+  }catch(e){$('#c1',m).disabled=$('#c2',m).disabled=false}};
+ $('#c1',m).onclick=()=>run(false);$('#c2',m).onclick=()=>run(true)};
+
+function receiptHTML(p){
+ const kids=famKids(p.family_no),father=kids[0]?.father||byId('student',p.lines?.[0]?.student_id)?.father||'',left=famBal(p.family_no);
+ const one=copy=>`<div class="doc rcp" style="position:relative">${docHead('FEE RECEIPT')}${p.refunded?'<div style="position:absolute;top:40%;left:20%;font-size:60px;color:rgba(220,38,38,.25);transform:rotate(-20deg);font-weight:800">REFUNDED</div>':''}
+ <div class="row" style="justify-content:space-between"><span>Receipt #: <b>${p.receipt_no}</b></span><span>Date: <b>${fdate(p.date)}</b></span><span>Family #: <b>${esc(p.family_no)}</b></span><span><i>${copy}</i></span></div>
+ <div style="margin:6px 0">Father: <b>${esc(father)}</b> &nbsp;|&nbsp; Method: <b>${esc(p.method)}</b></div>
+ <table style="width:100%;margin:8px 0;border-collapse:collapse"><tr><th>#</th><th>Student</th><th>Class</th><th>Description</th><th style="text-align:right">Amount</th></tr>${(p.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td>${esc(stuName(l.student_id))}</td><td>${esc(clsName(byId('student',l.student_id)?.class_id))}</td><td>${esc((l.title||'Fee')+(l.month?' ('+mlabel(l.month)+')':''))}</td><td style="text-align:right">${money(l.amount)}</td></tr>`).join('')}
+ <tr><td colspan="4" style="text-align:right"><b>TOTAL RECEIVED</b></td><td style="text-align:right"><b>${money(p.total)}</b></td></tr></table>
+ <div>Family ka baqaya baad az ada'egi: <b>${money(left)}</b></div>${p.note?`<div>Note: ${esc(p.note)}</div>`:''}
+ <div class="row" style="justify-content:space-between;margin-top:26px"><span>______________<br>Received by</span><span>______________<br>Parent sign</span></div><div style="text-align:center;font-size:10px;margin-top:6px;color:#666">Computer generated receipt</div></div>`;
+ return one('Office Copy')+one('Parent Copy')}
+A.rcpPrint=id=>printHTML(receiptHTML(byId('payment',id)));
+A.rcpWA=id=>{const p=byId('payment',id),k=famKids(p.family_no),ph=famPhone(p.family_no);if(!ph)return toast('Phone number nahi','wa');window.open(waLink(ph,waMsg(S.cfg.wa.receipt,{father:k[0]?.father,family:p.family_no,amount:money(p.total),receipt:p.receipt_no})),'_blank')};
+
+PG['fee-receipts']=()=>{
+ const f=U.fr_=U.fr_||{q:'',from:'',to:''};
+ CUR.tb=()=>{const rows=R('payment').filter(p=>(!f.q||(p.receipt_no+' '+p.family_no+' '+(p.lines||[]).map(l=>stuName(l.student_id)).join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(!f.from||p.date>=f.from)&&(!f.to||p.date<=f.to)).sort(by(p=>p.receipt_no,-1));
+  return table([{h:'Receipt #',f:p=>`<b>${p.receipt_no}</b>`},{h:'Date',f:p=>fdate(p.date)},{h:'Family',f:p=>`<a class="b in" href="#/family/${esc(p.family_no)}">${esc(p.family_no)}</a>`},{h:'Students',f:p=>esc([...new Set((p.lines||[]).map(l=>stuName(l.student_id)))].join(', '))},{h:'Method',f:p=>esc(p.method)},{h:'Amount',f:p=>p.refunded?`<s>${money(p.total)}</s> ${badge('Refunded','wa')}`:`<b>${money(p.total)}</b>`},
+  {h:'',c:'r',f:p=>`<button class="btn sm sq" title="Print" onclick="A.rcpPrint('${p.id}')">${ic('print','sm')}</button> <button class="btn sm sq g" title="WhatsApp" onclick="A.rcpWA('${p.id}')">${ic('wa','sm')}</button>`}],rows,'Koi receipt nahi')};
+ return `<div class="ph"><div><h1>Fee Receipts</h1><p>Family ki ek hi receipt, saare bachon ke saath</p></div></div><div class="row" style="margin-bottom:14px"><div class="qs" style="width:280px">${ic('search','sm')}<input placeholder="Receipt # / Family # / naam" oninput="A.f('fr_','q',this.value)"></div><input type="date" class="in" style="width:170px" onchange="A.f('fr_','from',this.value)"><input type="date" class="in" style="width:170px" onchange="A.f('fr_','to',this.value)"></div><div id="tb">${CUR.tb()}</div>`};
+
+PG['fee-history']=()=>{
+ const f=U.fh=U.fh||{q:'',from:'',to:''};
+ CUR.tb=()=>{const rows=[];R('payment').forEach(p=>(p.lines||[]).forEach(l=>rows.push({p,l,n:stuName(l.student_id)})));
+  const r=rows.filter(x=>(!f.q||(x.n+' '+x.p.family_no+' '+x.p.receipt_no).toLowerCase().includes(f.q.toLowerCase()))&&(!f.from||x.p.date>=f.from)&&(!f.to||x.p.date<=f.to)).sort(by(x=>x.p.date+x.p.receipt_no,-1));
+  return table([{h:'Date',f:x=>fdate(x.p.date)},{h:'Receipt',f:x=>x.p.receipt_no},{h:'Student',f:x=>`<b>${esc(x.n)}</b>`},{h:'Family',f:x=>esc(x.p.family_no)},{h:'For',f:x=>esc((x.l.title||'Fee')+(x.l.month?' ('+mlabel(x.l.month)+')':''))},{h:'Method',f:x=>esc(x.p.method)},{h:'Amount',c:'r',f:x=>x.p.refunded?`<s>${money(x.l.amount)}</s>`:money(x.l.amount)}],r,'Koi payment history nahi')};
+ return `<div class="ph"><div><h1>Payment History</h1><p>Har student ki har payment ka record</p></div></div><div class="row" style="margin-bottom:14px"><div class="qs" style="width:280px">${ic('search','sm')}<input placeholder="Student / Family #" oninput="A.f('fh','q',this.value)"></div><input type="date" class="in" style="width:170px" onchange="A.f('fh','from',this.value)"><input type="date" class="in" style="width:170px" onchange="A.f('fh','to',this.value)"></div><div id="tb">${CUR.tb()}</div>`};
+
+PG['fee-refunds']=()=>`<div class="ph"><div><h1>Refunds</h1><p>Receipt wapas karna (invoice dobara baqaya ho jata hai)</p></div><span class="sp"></span>${W('refund')?`<button class="btn p" onclick="A.refund()">${ic('undo','sm')} New Refund</button>`:''}</div>`+
+ table([{h:'Date',f:r=>fdate(r.date)},{h:'Receipt #',f:r=>r.receipt_no},{h:'Family',f:r=>esc(r.family_no)},{h:'Amount',f:r=>money(r.amount)},{h:'Reason',f:r=>esc(r.reason||'')}],R('refund').slice().sort(by(r=>r.date,-1)),'Koi refund nahi');
+A.refund=()=>formModal({title:'Refund',fields:[{k:'pid',l:'Receipt',t:'select',req:1,o:()=>R('payment').filter(p=>!p.refunded).sort(by(p=>p.receipt_no,-1)).map(p=>[p.id,`#${p.receipt_no} | Family ${p.family_no} | ${money(p.total)} | ${fdate(p.date)}`])},{k:'reason',l:'Wajah',t:'textarea',w:'full'}],label:'Refund karein',onSave:async v=>{
+ const p=byId('payment',v.pid);for(const l of p.lines||[]){const inv=byId('invoice',l.invoice_id);if(inv)await save('invoice',{...inv,paid:Math.max(0,num(inv.paid)-num(l.amount))})}
+ await save('payment',{...p,refunded:true});await save('refund',{payment_id:p.id,receipt_no:p.receipt_no,family_no:p.family_no,amount:p.total,reason:v.reason,date:ymd()});go(true);toast('Refund ho gaya')}});
+
+function famRows(){const m={};R('invoice').forEach(i=>{if(bal(i)<=0)return;const k=String(i.fam);const o=m[k]=m[k]||{f:k,b:0,months:new Set(),cls:new Set()};o.b+=bal(i);o.months.add(i.month);o.cls.add(i.class_id)});return Object.values(m).map(o=>{const kids=famKids(o.f);return {...o,kids,father:kids[0]?.father||'',phone:famPhone(o.f)}}).filter(o=>o.kids.length)}
+PG['fee-outstanding']=()=>{
+ const f=U.fo=U.fo||{q:'',c:'',min:''};
+ const rows=()=>famRows().filter(o=>(!f.q||(o.f+' '+o.father+' '+o.kids.map(k=>k.name).join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(!f.c||o.cls.has(f.c))&&(!f.min||o.b>=+f.min)).sort(by(o=>o.b,-1));
+ CUR.tb=()=>{const r=rows();return `<div class="row" style="margin-bottom:10px"><span class="b er">${r.length} families</span><span class="b er">Total baqaya ${money(r.reduce((a,o)=>a+o.b,0))}</span></div>`+table([{h:'Family',f:o=>`<a class="b in" href="#/family/${esc(o.f)}">${esc(o.f)}</a>`},{h:'Father',f:o=>`<b>${esc(o.father)}</b>`},{h:'Bachay',f:o=>esc(o.kids.map(k=>k.name).join(', '))},{h:'Months',f:o=>o.months.size},{h:'Baqaya',f:o=>`<b style="color:var(--er)">${money(o.b)}</b>`},
+  {h:'',c:'r',f:o=>`${W('payment')?`<button class="btn sm p" onclick="A.collect('${esc(o.f)}')">Collect</button> `:''}${o.phone?`<a class="btn sm g sq" target="_blank" href="${waLink(o.phone,waMsg(S.cfg.wa.fee,{father:o.father,family:o.f,amount:money(o.b)}))}">${ic('wa','sm')}</a>`:''}`}],r,'Kisi family ki fees baqi nahi')};
+ return `<div class="ph"><div><h1>Outstanding Fees</h1><p>Family ke hisaab se baqaya fees</p></div><span class="sp"></span><button class="btn" onclick="A.outCsv()">${ic('dl','sm')} CSV</button><button class="btn g" onclick="A.outWA()">${ic('wa','sm')} Sab ko reminder</button></div>
+ <div class="row" style="margin-bottom:14px"><div class="qs" style="width:260px">${ic('search','sm')}<input placeholder="Family / naam" oninput="A.f('fo','q',this.value)"></div><select class="in" style="width:190px" onchange="A.f('fo','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}">${esc(b)}</option>`).join('')}</select><input type="number" class="in" style="width:170px" placeholder="Kam az kam amount" oninput="A.f('fo','min',this.value)"></div><div id="tb">${CUR.tb()}</div>`};
+function outRows(){const f=U.fo||{q:'',c:'',min:''};return famRows().filter(o=>(!f.q||(o.f+' '+o.father+' '+o.kids.map(k=>k.name).join(' ')).toLowerCase().includes(f.q.toLowerCase()))&&(!f.c||o.cls.has(f.c))&&(!f.min||o.b>=+f.min)).sort(by(o=>o.b,-1))}
+A.outWA=()=>waQueue(outRows().map(o=>({phone:o.phone,label:`Family ${o.f}: ${o.father} (${money(o.b)})`,text:waMsg(S.cfg.wa.fee,{father:o.father,family:o.f,amount:money(o.b)})})));
+A.outCsv=()=>csvDown('outstanding-fees.csv',[['Family','Father','Children','Outstanding','Phone'],...outRows().map(o=>[o.f,o.father,o.kids.map(k=>k.name).join('; '),o.b,o.phone])]);
+
+/* vouchers */
+function voucherHTML(fam,month){
+ const kids=famKids(fam),invs=R('invoice').filter(i=>String(i.fam)===String(fam)&&i.month===month&&bal(i)>0);
+ const prev=R('invoice').filter(i=>String(i.fam)===String(fam)&&i.month<month).reduce((a,i)=>a+Math.max(0,bal(i)),0);
+ const cur=invs.reduce((a,i)=>a+bal(i),0),tot=cur+prev,due=month+'-'+pad(S.cfg.dueDay||10,2);
+ const meth=(S.cfg.methods||[]).filter(m=>m.details).map(m=>`<div>${esc(m.name)}: ${esc(m.details)}</div>`).join('');
+ const copy=l=>`<div class="vc doc">${docHead('FEE VOUCHER')}<div class="row" style="justify-content:space-between"><b>${l}</b><span>Month: <b>${mlabel(month)}</b></span></div><div>Family #: <b>${esc(fam)}</b> | Father: <b>${esc(kids[0]?.father||'')}</b></div>
+ <table style="width:100%;margin:6px 0;border-collapse:collapse"><tr><th>Student</th><th>Class</th><th style="text-align:right">Amount</th></tr>${invs.map(i=>`<tr><td>${esc(stuName(i.student_id))}<br><small>${esc(i.title)}</small></td><td>${esc(clsName(i.class_id))}</td><td style="text-align:right">${money(bal(i))}</td></tr>`).join('')}${prev?`<tr><td colspan="2">Pichla baqaya (Arrears)</td><td style="text-align:right">${money(prev)}</td></tr>`:''}<tr><td colspan="2"><b>TOTAL PAYABLE</b></td><td style="text-align:right"><b>${money(tot)}</b></td></tr></table>
+ <div>Due date: <b>${fdate(due)}</b></div>${meth?`<div style="margin-top:4px;font-size:10px">${meth}</div>`:''}<div style="font-size:10px;margin-top:4px">${esc(S.cfg.voucherNote||'')}</div><div style="margin-top:14px;font-size:10px">Sign: __________ &nbsp; Stamp</div></div>`;
+ return `<div class="vpage"><div class="vgrid">${['School Copy','Parent Copy','Bank Copy'].map(copy).join('')}</div></div>`}
+A.voucherFam=fam=>{const ms=R('invoice').filter(i=>String(i.fam)===String(fam)&&bal(i)>0).map(i=>i.month).sort();if(!ms.length)return toast('Is family ka koi baqaya nahi','wa');printHTML(voucherHTML(fam,ms[ms.length-1]),true)};
+PG['fee-voucher']=()=>{
+ const f=U.fv=U.fv||{m:ymd().slice(0,7),c:'',fam:''};
+ const fams=()=>{if(f.fam)return [f.fam];return [...new Set(R('invoice').filter(i=>i.month===f.m&&bal(i)>0&&(!f.c||i.class_id===f.c)).map(i=>String(i.fam)))].filter(x=>famKids(x).length).sort(by(x=>+x||0))};
+ CUR.tb=()=>{const l=fams();return `<div class="row" style="margin-bottom:12px"><b>${l.length}</b> families ke vouchers tayyar${l.length?`<span class="sp"></span><button class="btn p" onclick="A.vPrint()">${ic('print','sm')} Print ${l.length} Vouchers</button>`:''}</div>`+table([{h:'Family',f:x=>`<b>${esc(x)}</b>`},{h:'Father',f:x=>esc(famKids(x)[0]?.father||'')},{h:'Bachay',f:x=>esc(famKids(x).map(k=>k.name).join(', '))},{h:'Payable',f:x=>money(famBal(x))},{h:'',c:'r',f:x=>`<button class="btn sm" onclick="A.vOne('${esc(x)}')">${ic('print','sm')} Print</button>`}],l,'Is mahine ke invoices nahi ya sab clear hain')};
+ return `<div class="ph"><div><h1>Fee Voucher</h1><p>Family ka ek voucher: School / Parent / Bank copy</p></div></div><div class="row" style="margin-bottom:14px"><input type="month" class="in" style="width:170px" value="${f.m}" onchange="A.fr('fv','m',this.value)"><select class="in" style="width:190px" onchange="A.fr('fv','c',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select><input class="in" style="width:190px" placeholder="Family # (optional)" value="${esc(f.fam)}" onchange="A.fr('fv','fam',this.value.trim())"></div><div id="tb">${CUR.tb()}</div>`};
+A.vPrint=()=>{const f=U.fv;const l=f.fam?[f.fam]:[...new Set(R('invoice').filter(i=>i.month===f.m&&bal(i)>0&&(!f.c||i.class_id===f.c)).map(i=>String(i.fam)))].filter(x=>famKids(x).length).sort(by(x=>+x||0));printHTML(l.map(x=>voucherHTML(x,f.m)).join(''),true)};
+A.vOne=fam=>printHTML(voucherHTML(fam,U.fv.m),true);
+
+A.famStatement=fam=>{
+ const kids=famKids(fam),invs=R('invoice').filter(i=>String(i.fam)===String(fam)).sort(by(i=>i.month)),pays=R('payment').filter(p=>String(p.family_no)===String(fam)&&!p.refunded).sort(by(p=>p.date));
+ printHTML(`<div class="doc" style="padding:6mm">${docHead('FAMILY STATEMENT')}<p>Family #: <b>${esc(fam)}</b> | Father: <b>${esc(kids[0]?.father||'')}</b> | Bachay: ${esc(kids.map(k=>k.name+' ('+clsName(k.class_id)+')').join(', '))}</p>
+ <h3 style="margin:10px 0 4px">Invoices</h3><table style="width:100%"><tr><th>Month</th><th>Student</th><th>Description</th><th>Net</th><th>Paid</th><th>Balance</th></tr>${invs.map(i=>`<tr><td>${mlabel(i.month)}</td><td>${esc(stuName(i.student_id))}</td><td>${esc(i.title)}</td><td>${money(invNet(i))}</td><td>${money(i.paid)}</td><td>${money(Math.max(0,bal(i)))}</td></tr>`).join('')}<tr><td colspan="5"><b>TOTAL BAQAYA</b></td><td><b>${money(famBal(fam))}</b></td></tr></table>
+ <h3 style="margin:12px 0 4px">Payments</h3><table style="width:100%"><tr><th>Receipt</th><th>Date</th><th>Method</th><th>Amount</th></tr>${pays.map(p=>`<tr><td>${p.receipt_no}</td><td>${fdate(p.date)}</td><td>${esc(p.method)}</td><td>${money(p.total)}</td></tr>`).join('')}</table></div>`)};
+
+PG['fee-report']=()=>{
+ const f=U.frp=U.frp||{from:ymd().slice(0,7)+'-01',to:ymd()};
+ const pays=R('payment').filter(p=>p.date>=f.from&&p.date<=f.to),ok=pays.filter(p=>!p.refunded),rf=R('refund').filter(r=>r.date>=f.from&&r.date<=f.to);
+ const total=ok.reduce((a,p)=>a+num(p.total),0),refunded=rf.reduce((a,r)=>a+num(r.amount),0);
+ const byM={};ok.forEach(p=>byM[p.method]=(byM[p.method]||0)+num(p.total));
+ const byD={};ok.forEach(p=>byD[p.date]=(byD[p.date]||0)+num(p.total));const days=Object.keys(byD).sort();
+ const byC={};ok.forEach(p=>(p.lines||[]).forEach(l=>{const c=clsName(byId('student',l.student_id)?.class_id);byC[c]=(byC[c]||0)+num(l.amount)}));
+ const stat=(l,v,c)=>`<div class="card tilt"><label class="mu">${l}</label><div class="n" style="font-size:26px;font-weight:800;color:${c||'var(--tx)'}">${v}</div></div>`;
+ return `<div class="ph"><div><h1>Collection Report</h1><p>Muddat ke hisaab se wasooli</p></div><span class="sp"></span><button class="btn" onclick="A.prArea()">${ic('print','sm')} Print</button></div>
+ <div class="row" style="margin-bottom:14px"><input type="date" class="in" style="width:170px" value="${f.from}" onchange="A.fr('frp','from',this.value)"><input type="date" class="in" style="width:170px" value="${f.to}" onchange="A.fr('frp','to',this.value)"></div>
+ <div id="rep"><div class="g4 stg">${stat('Total Collection',money(total),'var(--p)')}${stat('Receipts',ok.length)}${stat('Refunds',money(refunded),'var(--er)')}${stat('Average / receipt',money(ok.length?Math.round(total/ok.length):0))}</div>
+ <div class="card mt"><h3>Daily collection</h3>${days.length?areaChart(days.map(d=>d.slice(8)),days.map(d=>byD[d])):'<div class="emp">Data nahi</div>'}</div>
+ <div class="g2 mt"><div class="card"><h3>By method</h3>${table([{h:'Method',f:x=>esc(x[0])},{h:'Amount',c:'r',f:x=>money(x[1])}],Object.entries(byM))}</div><div class="card"><h3>By class</h3>${table([{h:'Class',f:x=>esc(x[0])},{h:'Amount',c:'r',f:x=>money(x[1])}],Object.entries(byC))}</div></div></div>`};
+</script>
+<script>
+/* ================= EXAMS ================= */
+const examOpts=()=>R('exam').slice().sort(by(e=>e.start||'',-1)).map(e=>[e.id,e.name]);
+PG['ex-list']=()=>crud({id:'ex-list',type:'exam',title:'Exams',sub:'Exam / Term banayein (Mid Term, Final...)',btn:'Add Exam',search:r=>r.name,sort:by(r=>r.start||'',-1),
+ cols:[{h:'Exam',f:r=>`<b>${esc(r.name)}</b>`},{h:'Term',f:r=>esc(r.term||'')},{h:'Start',f:r=>fdate(r.start)},{h:'End',f:r=>fdate(r.end)}],
+ fields:()=>[{k:'name',l:'Exam Name',req:1,ph:'Mid Term 2026'},{k:'term',l:'Term / Session'},{k:'start',l:'Start Date',t:'date'},{k:'end',l:'End Date',t:'date'}]});
+PG['ex-datesheet']=()=>crud({id:'ex-datesheet',type:'datesheet',title:'Datesheet',sub:'Paper ki date, waqt aur kamra',btn:'Add Paper',cf:'class_id',search:r=>[r.subject,r.room].join(' '),sort:by(r=>r.date||''),
+ cols:[{h:'Exam',f:r=>esc(byId('exam',r.exam_id)?.name||'-')},{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Subject',f:r=>`<b>${esc(r.subject)}</b>`},{h:'Date',f:r=>fdate(r.date)+(r.date?' ('+new Date(r.date).toLocaleDateString('en',{weekday:'short'})+')':'')},{h:'Time',f:r=>esc(r.time||'')},{h:'Room',f:r=>esc(r.room||'')}],
+ extra:`<button class="btn" onclick="A.dsPrint()">${ic('print','sm')} Print</button>`,
+ fields:()=>[{k:'exam_id',l:'Exam',t:'select',o:examOpts,req:1},{k:'class_id',l:'Class',t:'select',o:classOpts,req:1},{k:'subject',l:'Subject',req:1},{k:'date',l:'Date',t:'date',req:1},{k:'time',l:'Time',ph:'09:00 - 11:00'},{k:'room',l:'Room'}]});
+A.dsPrint=()=>{const f=U['c_ex-datesheet'];const rows=R('datesheet').filter(r=>!f.c||r.class_id===f.c).sort(by(r=>(r.date||'')+r.class_id));printHTML(`<div class="doc">${docHead('DATESHEET')}<table style="width:100%"><tr><th>Exam</th><th>Class</th><th>Subject</th><th>Date</th><th>Time</th><th>Room</th></tr>${rows.map(r=>`<tr><td>${esc(byId('exam',r.exam_id)?.name||'')}</td><td>${esc(clsName(r.class_id))}</td><td>${esc(r.subject)}</td><td>${fdate(r.date)}</td><td>${esc(r.time||'')}</td><td>${esc(r.room||'')}</td></tr>`).join('')}</table></div>`)};
+PG['ex-papers']=()=>crud({id:'ex-papers',type:'paper',title:'Question Papers',sub:'Papers ka record aur link',btn:'Add Paper',cf:'class_id',search:r=>[r.title,r.subject].join(' '),sort:by(r=>r.title),
+ cols:[{h:'Title',f:r=>`<b>${esc(r.title)}</b>`},{h:'Exam',f:r=>esc(byId('exam',r.exam_id)?.name||'-')},{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Subject',f:r=>esc(r.subject||'')},{h:'Link',f:r=>r.link?`<a target="_blank" rel="noopener" href="${esc(r.link)}">Open</a>`:'-'}],
+ fields:()=>[{k:'title',l:'Title',req:1,w:'full'},{k:'exam_id',l:'Exam',t:'select',o:examOpts},{k:'class_id',l:'Class',t:'select',o:classOpts},{k:'subject',l:'Subject'},{k:'link',l:'Drive / File Link'},{k:'notes',l:'Notes',t:'textarea',w:'full'}]});
+PG['ex-courses']=()=>crud({id:'ex-courses',type:'course',title:'Courses & Books',sub:'Har class ke subjects aur kitabein',btn:'Add Course',cf:'class_id',search:r=>[r.subject,r.book,r.publisher].join(' '),sort:by(r=>clsName(r.class_id)),
+ cols:[{h:'Class',f:r=>esc(clsName(r.class_id))},{h:'Subject',f:r=>`<b>${esc(r.subject)}</b>`},{h:'Book',f:r=>esc(r.book||'')},{h:'Publisher',f:r=>esc(r.publisher||'')},{h:'Teacher',f:r=>esc(byId('staff',r.teacher)?.name||'-')}],
+ fields:()=>[{k:'class_id',l:'Class',t:'select',o:classOpts,req:1},{k:'subject',l:'Subject',req:1},{k:'book',l:'Book Name'},{k:'publisher',l:'Publisher'},{k:'teacher',l:'Teacher',t:'select',o:staffOpts}]});
+
+const gradeOf=p=>[...S.cfg.grades].sort(by(x=>x.min,-1)).find(x=>p>=x.min)||{g:'F',gpa:0};
+function results(eid,cid){
+ const subs=R('mark').filter(m=>m.exam_id===eid&&m.class_id===cid).sort(by(m=>m.subject));
+ const rows=R('student').filter(s=>s.class_id===cid&&isActive(s)).map(s=>{let ob=0,tt=0,fail=false,gp=0;
+  const sj=subs.map(m=>{const v=m.marks?.[s.id];const o=(v===''||v==null)?0:num(v);const t=num(m.total),pc=t?o/t*100:0,g=gradeOf(pc);ob+=o;tt+=t;gp+=g.gpa;if(pc<(S.cfg.passPct||33))fail=true;return {sub:m.subject,o,t,pc,g:g.g}});
+  const pct=tt?ob/tt*100:0;return {s,sj,ob,tt,pct,g:gradeOf(pct).g,gpa:sj.length?gp/sj.length:0,fail}}).sort(by(r=>r.ob,-1));
+ let pos=0,last=null,i=0;rows.forEach(r=>{i++;if(r.ob!==last){pos=i;last=r.ob}r.pos=pos});return {rows,subs}}
+PG['ex-marks']=()=>{
+ const f=U.mk=U.mk||{e:'',c:'',sub:'',total:100};
+ if(!f.e&&R('exam')[0])f.e=R('exam')[0].id;if(!f.c&&R('class')[0])f.c=R('class')[0].id;
+ const cl=byId('class',f.c),subs=(cl?.subjects||'').split(',').map(x=>x.trim()).filter(Boolean);if(!subs.includes(f.sub))f.sub=subs[0]||'';
+ const key=f.e+f.c+f.sub;const ex=R('mark').find(m=>m.exam_id===f.e&&m.class_id===f.c&&m.subject===f.sub);
+ if(f._k!==key){f._k=key;f.m={...(ex?.marks||{})};if(ex)f.total=ex.total}
+ const sts=R('student').filter(s=>s.class_id===f.c&&isActive(s)).sort(by(s=>+s.reg||0));
+ CUR.tb=()=>table([{h:'#',f:(s,i)=>i+1},{h:'Student',f:s=>`<b>${esc(s.name)}</b>`},{h:'Reg',f:s=>s.reg},{h:`Marks (out of ${f.total})`,f:s=>`<input class="in" type="number" step="any" style="width:130px" value="${esc(f.m[s.id]??'')}" max="${f.total}" oninput="U.mk.m['${s.id}']=this.value">`}],sts,'Is class mein students nahi');
+ return `<div class="ph"><div><h1>Marks Entry</h1><p>Exam, class aur subject chun kar marks likhein</p></div><span class="sp"></span>${W('mark')?`<button class="btn p" onclick="A.mkSave()">${ic('check','sm')} Save Marks</button>`:''}</div>
+ ${!R('exam').length?'<div class="card emp">Pehle "Exams" mein ek exam banayein</div>':`<div class="row" style="margin-bottom:14px"><select class="in" style="width:200px" onchange="A.fr('mk','e',this.value)">${examOpts().map(([a,b])=>`<option value="${a}" ${f.e===a?'selected':''}>${esc(b)}</option>`).join('')}</select><select class="in" style="width:190px" onchange="A.fr('mk','c',this.value)">${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select><select class="in" style="width:190px" onchange="A.fr('mk','sub',this.value)">${subs.map(x=>`<option ${f.sub===x?'selected':''}>${esc(x)}</option>`).join('')||'<option>Class mein subjects likhein</option>'}</select><input class="in" type="number" style="width:150px" value="${f.total}" onchange="A.fr('mk','total',this.value)" title="Total marks"></div><div id="tb">${CUR.tb()}</div>`}`};
+A.mkSave=async()=>{const f=U.mk;if(!f.sub)return toast('Subject chunein (class mein subjects likhein)','wa');
+ const ex=R('mark').find(m=>m.exam_id===f.e&&m.class_id===f.c&&m.subject===f.sub);
+ const bad=Object.values(f.m).find(v=>v!==''&&num(v)>num(f.total));if(bad!==undefined)return toast('Kisi ke marks total se zyada hain','er');
+ await save('mark',{...(ex||{}),exam_id:f.e,class_id:f.c,subject:f.sub,total:num(f.total),marks:f.m});toast('Marks save ho gaye')};
+
+function resPage(mode){
+ const f=U['rs_'+mode]=U['rs_'+mode]||{e:'',c:''};
+ if(!f.e&&R('exam')[0])f.e=R('exam')[0].id;if(!f.c&&R('class')[0])f.c=R('class')[0].id;
+ const {rows,subs}=results(f.e,f.c);const T={gpa:'GPA / Percentage',rank:'Position / Ranking',grades:'Grades'}[mode];
+ let body='';
+ if(mode==='gpa')body=table([{h:'Student',f:r=>`<b>${esc(r.s.name)}</b>`},{h:'Obtained',f:r=>`${r.ob} / ${r.tt}`},{h:'Percentage',f:r=>`<b>${r.pct.toFixed(1)}%</b>`},{h:'Grade',f:r=>badge(r.g,r.fail?'er':'ok')},{h:'GPA',f:r=>r.gpa.toFixed(2)},{h:'Result',f:r=>badge(r.fail?'Fail':'Pass',r.fail?'er':'ok')},{h:'',c:'r',f:r=>`<button class="btn sm" onclick="A.resCard('${f.e}','${f.c}','${r.s.id}')">${ic('print','sm')} Result Card</button>`}],rows,'Marks entry nahi hui');
+ if(mode==='rank')body=table([{h:'Position',f:r=>`<b style="font-size:18px;color:${r.pos<=3?'var(--p)':'inherit'}">${r.pos<=3?['🥇','🥈','🥉'][r.pos-1]+' ':''}${r.pos}</b>`},{h:'Student',f:r=>`<b>${esc(r.s.name)}</b>`},{h:'Father',f:r=>esc(r.s.father)},{h:'Obtained',f:r=>`${r.ob} / ${r.tt}`},{h:'%',f:r=>r.pct.toFixed(1)+'%'},{h:'Grade',f:r=>badge(r.g)}],rows,'Marks entry nahi hui');
+ if(mode==='grades')body=`<div class="card" style="margin-bottom:18px"><div class="ch2"><div><h3>Grade Scale</h3><p class="mu">Percentage se grade aur GPA</p></div>${W('settings')?`<button class="btn p sm" onclick="A.gradeSave()">Save Scale</button>`:''}</div><div id="gs">${S.cfg.grades.map((g,i)=>`<div class="row" style="margin-bottom:8px"><span class="mu" style="width:80px">Min %</span><input class="in" style="width:100px" type="number" data-gi="${i}" data-k="min" value="${g.min}"><span class="mu">Grade</span><input class="in" style="width:100px" data-gi="${i}" data-k="g" value="${esc(g.g)}"><span class="mu">GPA</span><input class="in" style="width:100px" type="number" step="any" data-gi="${i}" data-k="gpa" value="${g.gpa}"></div>`).join('')}<div class="row mt2"><span class="mu">Pass percentage (har subject mein):</span><input class="in" style="width:100px" type="number" id="passp" value="${S.cfg.passPct}"></div></div></div>`+
+  table([{h:'Student',f:r=>`<b>${esc(r.s.name)}</b>`},...subs.map((m,i)=>({h:esc(m.subject),f:r=>`${badge(r.sj[i].g,r.sj[i].pc<S.cfg.passPct?'er':'in')} <span class="mu" style="font-size:12px">${r.sj[i].o}/${r.sj[i].t}</span>`})),{h:'Overall',f:r=>badge(r.g,r.fail?'er':'ok')}],rows,'Marks entry nahi hui');
+ return `<div class="ph"><div><h1>${T}</h1></div><span class="sp"></span>${mode!=='grades'?`<button class="btn" onclick="A.resPrint('${mode}')">${ic('print','sm')} Print</button>`:''}${mode==='gpa'&&rows.length?`<button class="btn" onclick="A.resAll('${f.e}','${f.c}')">${ic('print','sm')} Sab Result Cards</button>`:''}</div>
+ <div class="row" style="margin-bottom:14px"><select class="in" style="width:200px" onchange="A.fr('rs_${mode}','e',this.value)">${examOpts().map(([a,b])=>`<option value="${a}" ${f.e===a?'selected':''}>${esc(b)}</option>`).join('')}</select><select class="in" style="width:190px" onchange="A.fr('rs_${mode}','c',this.value)">${classOpts().map(([a,b])=>`<option value="${a}" ${f.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select></div><div id="rep">${body}</div>`}
+PG['ex-gpa']=()=>resPage('gpa');PG['ex-rank']=()=>resPage('rank');PG['ex-grades']=()=>resPage('grades');
+A.gradeSave=async()=>{const g=S.cfg.grades.map(x=>({...x}));$$('#gs [data-gi]').forEach(e=>{g[+e.dataset.gi][e.dataset.k]=e.dataset.k==='g'?e.value:num(e.value)});S.cfg.grades=g;S.cfg.passPct=num($('#passp').value);await saveCfg();toast('Grade scale save ho gaya')};
+A.resPrint=mode=>{printHTML(`<div class="doc">${docHead(mode==='rank'?'POSITION LIST':'RESULT SHEET')}<p><b>${esc(byId('exam',U['rs_'+mode].e)?.name||'')}</b> | ${esc(clsName(U['rs_'+mode].c))}</p>${$('#rep').innerHTML}</div>`,true)};
+function cardHTML(eid,cid,r){const ex=byId('exam',eid);return `<div class="doc" style="width:190mm;margin:0 auto;padding:6mm;page-break-after:always">${docHead('RESULT CARD')}<h3 style="text-align:center">${esc(ex?.name||'')}</h3>
+ <p>Student: <b>${esc(r.s.name)}</b> | Father: <b>${esc(r.s.father)}</b> | Class: <b>${esc(clsName(cid))}</b> | Reg #: <b>${r.s.reg}</b></p>
+ <table style="width:100%;margin:10px 0"><tr><th>Subject</th><th>Total</th><th>Obtained</th><th>%</th><th>Grade</th></tr>${r.sj.map(x=>`<tr><td>${esc(x.sub)}</td><td>${x.t}</td><td>${x.o}</td><td>${x.pc.toFixed(1)}</td><td>${x.g}</td></tr>`).join('')}<tr><td><b>TOTAL</b></td><td><b>${r.tt}</b></td><td><b>${r.ob}</b></td><td><b>${r.pct.toFixed(1)}</b></td><td><b>${r.g}</b></td></tr></table>
+ <p>GPA: <b>${r.gpa.toFixed(2)}</b> | Position: <b>${r.pos}</b> | Result: <b>${r.fail?'FAIL':'PASS'}</b></p><div class="row" style="justify-content:space-between;margin-top:40px"><span>____________<br>Class Teacher</span><span>____________<br>Parent</span><span>____________<br>Principal</span></div></div>`}
+A.resCard=(e,c,sid)=>{const r=results(e,c).rows.find(x=>x.s.id===sid);printHTML(cardHTML(e,c,r))};
+A.resAll=(e,c)=>printHTML(results(e,c).rows.map(r=>cardHTML(e,c,r)).join(''));
+
+/* ================= CERTIFICATES ================= */
+const XF={remarks:'Remarks / Conduct',position:'Position (1st, 2nd...)',exam:'Exam / Competition',event:'Event name',sport:'Sport / Game',nextclass:'Promoted to class',course:'Course name',reason:'Reason / Achievement',lastDate:'Last date of attendance',tc:'Reason of leaving'};
+const CERTS=[
+ ['att-perfect','Attendance','Perfect Attendance Certificate','{rel} {father}, student of {class}, has maintained excellent attendance, never remaining absent during the month of {month} ({present} of {days} school days). We appreciate {his} regularity and dedication.',[],'auto'],
+ ['att-excellent','Attendance','Excellent Attendance Certificate','{rel} {father}, student of {class}, has achieved {pct}% attendance during {month} ({present} of {days} days). Keep up the good work.',[],'auto'],
+ ['att-punctual','Attendance','Punctuality Certificate','{rel} {father}, student of {class}, was present on every school day and always on time during {month}. Punctuality is the soul of discipline.',[],'auto'],
+ ['att-best','Attendance','Best Attendance of the Month','{rel} {father}, student of {class}, secured the best attendance in the class during {month} with {pct}% attendance.',[],'auto'],
+ ['att-year','Attendance','Annual Attendance Certificate','{rel} {father}, student of {class}, has an overall attendance of {pct}% ({present} of {days} days) during the academic session {session}.',[]],
+ ['char','Character','Character Certificate','{rel} {father}, is a student of this institution in {class} (Reg # {reg}). To the best of our knowledge {his} character and conduct are {remarks}. {He} bears a good moral character.',['remarks'],'cert'],
+ ['conduct','Character','Good Conduct Certificate','{rel} {father}, student of {class}, has shown outstanding conduct and respect towards teachers and fellow students. {remarks}',['remarks']],
+ ['behav','Character','Best Behaviour of the Month','{rel} {father}, student of {class}, has been awarded for the best behaviour during {month}.',['month']],
+ ['disc','Character','Discipline Certificate','{rel} {father}, student of {class}, is recognised for exemplary discipline and following school rules.',[]],
+ ['honesty','Character','Honesty & Integrity Award','{rel} {father}, student of {class}, is honoured for honesty and integrity. {remarks}',['remarks']],
+ ['merit','Academic','Position Certificate','{rel} {father}, student of {class}, has secured <b>{position}</b> position in the {exam} examination. Congratulations and best wishes.',['position','exam']],
+ ['excel','Academic','Academic Excellence Certificate','{rel} {father}, student of {class}, is awarded for outstanding academic performance in {exam}.',['exam']],
+ ['som','Academic','Student of the Month','{rel} {father}, student of {class}, is selected as the Student of the Month for {month}. {reason}',['reason']],
+ ['promo','Academic','Promotion Certificate','{rel} {father}, student of {class}, has successfully passed the annual examination and is promoted to {nextclass}.',['nextclass'],'cert'],
+ ['quiz','Academic','Quiz Competition Certificate','{rel} {father}, student of {class}, secured <b>{position}</b> position in the {event}.',['event','position']],
+ ['sci','Academic','Science Fair Certificate','{rel} {father}, student of {class}, has participated and won <b>{position}</b> position in the {event}.',['event','position']],
+ ['hand','Academic','Handwriting Competition','{rel} {father}, student of {class}, secured <b>{position}</b> position in the handwriting competition. {remarks}',['position','remarks']],
+ ['speech','Academic','Speech Competition Certificate','{rel} {father}, student of {class}, secured <b>{position}</b> position in the {event}.',['event','position']],
+ ['art','Academic','Art & Drawing Competition','{rel} {father}, student of {class}, secured <b>{position}</b> position in the {event}.',['event','position']],
+ ['quran','Islamic','Quran Recitation (Qirat) Certificate','{rel} {father}, student of {class}, secured <b>{position}</b> position in the Qirat / Tajweed competition. May Allah bless {him}.',['position']],
+ ['naat','Islamic','Naat / Hamd Competition','{rel} {father}, student of {class}, secured <b>{position}</b> position in the Naat / Hamd competition.',['position']],
+ ['hifz','Islamic','Hifz Completion Certificate','{rel} {father}, has completed the memorisation of the Holy Quran. May Allah accept this effort and make {him} among the people of the Quran.',[],'cert'],
+ ['course','Academic','Course Completion Certificate','{rel} {father}, has successfully completed the course <b>{course}</b>. We wish {him} all the best.',['course']],
+ ['sp-part','Sports','Sports Participation Certificate','{rel} {father}, student of {class}, participated in {sport} at {event}. Sportsmanship is the real victory.',['sport','event']],
+ ['sp-win','Sports','Sports Winner Certificate','{rel} {father}, student of {class}, secured <b>{position}</b> position in {sport} at {event}. Congratulations!',['sport','event','position']],
+ ['sp-ath','Sports','Best Athlete Award','{rel} {father}, student of {class}, is declared the Best Athlete of {event}.',['event']],
+ ['sp-cric','Sports','Cricket Tournament Certificate','{rel} {father}, student of {class}, was a member of the {position} team in the {event} cricket tournament.',['event','position']],
+ ['sp-foot','Sports','Football Tournament Certificate','{rel} {father}, student of {class}, was a member of the {position} team in the {event} football tournament.',['event','position']],
+ ['sp-race','Sports','Race Winner Certificate','{rel} {father}, student of {class}, secured <b>{position}</b> position in the {sport} race at {event}.',['sport','event','position']],
+ ['sp-team','Sports','Team Spirit / Captain Certificate','{rel} {father}, student of {class}, showed excellent team spirit and leadership as captain in {event}.',['event']],
+ ['sp-day','Sports','Annual Sports Day Certificate','{rel} {father}, student of {class}, took active part in the Annual Sports Day. {remarks}',['remarks']],
+ ['leave','Official','School Leaving Certificate','{rel} {father}, was a student of this school. Admission date: {admission}; last attended on {lastDate}; last class studied: {class}. Reason of leaving: {tc}. {His} conduct remained {remarks}.',['lastDate','tc','remarks'],'cert'],
+ ['bona','Official','Bonafide Certificate','{rel} {father}, is a bonafide student of this school, studying in {class} (Reg # {reg}) in the session {session}. This certificate is issued on request.',[],'cert'],
+ ['transfer','Official','Transfer Certificate','{rel} {father}, has studied in this school up to {class} and is allowed to take admission in another institution. All dues are cleared.',['tc'],'cert'],
+ ['nodues','Official','No Dues Certificate','{rel} {father}, student of {class} (Reg # {reg}), has no outstanding dues of fees or other charges at this school.',[],'cert'],
+ ['appr','Official','Certificate of Appreciation','{rel} {father}, student of {class}, is appreciated for {reason}.',['reason']],
+ ['serv','Official','Volunteer / Service Certificate','{rel} {father}, student of {class}, rendered valuable voluntary service. {reason}',['reason']]
+].map(a=>({id:a[0],g:a[1],t:a[2],b:a[3],x:a[4],auto:a[5]==='auto',lead:a[5]==='cert'?'This is to certify that':'This certificate is proudly presented to'}));
+function certVars(s,v){const f=s.gender==='Female';
+ return {name:s.name,father:s.father,class:clsName(s.class_id),reg:s.reg,rel:f?'daughter of':'son of',he:f?'she':'he',He:f?'She':'He',his:f?'her':'his',His:f?'Her':'His',him:f?'her':'him',admission:fdate(s.admission)||'-',session:S.cfg.session,remarks:'good',position:'',exam:'',event:'',sport:'',nextclass:'',course:'',reason:'',lastDate:'',tc:'parent\'s request',month:'',pct:'',present:'',days:'',...v}}
+function attVars(s,m){const a=attAgg(monthStart(m),monthEnd(m))[s.id];return a?{month:mlabel(m),pct:attPct(a).toFixed(0),present:a.P+a.L,days:a.days}:{month:mlabel(m),pct:'0',present:0,days:0}}
+function certHTML(c,s,v,style,serial,date){
+ const a=certVars(s,v);const c2=S.cfg;
+ return `<div class="cert c${style}"><span class="sn">${esc(serial||'')}</span><div class="cin">${c2.logo?`<img class="clogo" src="${esc(c2.logo)}">`:''}<div class="cs">${esc(c2.schoolName)}</div><div style="font:13px Arial;color:#666">${esc(c2.address||'')}</div>
+ <div class="ct">${esc(c.t)}</div><div class="cl2">${c.lead}</div><div class="cn">${esc(s.name)}</div><div class="cb">${fill(c.b,Object.fromEntries(Object.entries(a).map(([k,x])=>[k,k==='position'||k==='remarks'?x:esc(x)]))).replace(/\{rel\}/g,a.rel)}</div>
+ <div class="cf"><div>Class Teacher</div><div style="border:0;text-align:center">Date: ${fdate(date||ymd())}</div><div>Principal</div></div></div></div>`}
+const nextSerial=()=>nextNo('certificate','n',1);
+async function certIssue(list){ // list [{s,c,v,style}] -> html with serials, logs
+ let n=nextSerial();const date=U.cg.date||ymd();const yr=new Date().getFullYear();
+ const items=list.map(x=>({...x,serial:`CERT-${yr}-${pad(n++,4)}`}));
+ await saveMany('certificate',items.map((x,i)=>({n:nextSerial()+i,serial:x.serial,student_id:x.s.id,tpl:x.c.id,title:x.c.t,date,meta:x.v})));
+ return items.map(x=>certHTML(x.c,x.s,x.v,x.style,x.serial,date)).join('')}
+PG.certificates=()=>{
+ const g=U.cg=U.cg||{tab:'gen',tpl:'att-perfect',style:'1',c:'',sel:[],v:{},m:ymd().slice(0,7),date:ymd(),rule:'perfect',thr:90,minDays:5,top:3,ac:'',asel:null};
+ if(U.cgPre){g.tab='gen';const s=byId('student',U.cgPre);if(s){g.c=s.class_id;g.sel=[s.id]}U.cgPre=null}
+ if(!g.c&&R('class')[0])g.c=R('class')[0].id;
+ const tabs=`<div class="tabs">${[['gen','Certificate Banayein'],['auto','Monthly Auto Generate'],['log','Issued Log']].map(([k,l])=>`<div class="tab ${g.tab===k?'on':''}" onclick="A.fr('cg','tab','${k}')">${l}</div>`).join('')}</div>`;
+ let body='';
+ if(g.tab==='gen'){
+  const c=CERTS.find(x=>x.id===g.tpl),grp=[...new Set(CERTS.map(x=>x.g))];
+  const sts=R('student').filter(s=>s.class_id===g.c&&isActive(s)).sort(by(s=>+s.reg||0));
+  body=`<div class="g2" style="grid-template-columns:420px 1fr"><div class="card"><div class="fg"><div class="full"><label class="l">Certificate type (${CERTS.length} templates)</label><select class="in" onchange="A.fr('cg','tpl',this.value)">${grp.map(x=>`<optgroup label="${x}">${CERTS.filter(y=>y.g===x).map(y=>`<option value="${y.id}" ${y.id===g.tpl?'selected':''}>${y.t}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="full"><label class="l">Design</label><div class="row">${[['1','Gold'],['2','Theme'],['3','Emerald'],['4','Modern']].map(([k,l])=>`<button class="btn sm ${g.style===k?'p':''}" onclick="A.fr('cg','style','${k}')">${l}</button>`).join('')}</div></div>
+  ${c.g==='Attendance'?`<div><label class="l">Month</label><input type="month" class="in" value="${g.m}" onchange="A.fr('cg','m',this.value)"></div>`:''}
+  <div><label class="l">Date</label><input type="date" class="in" value="${g.date}" onchange="U.cg.date=this.value;A.cgPrev()"></div>
+  ${[...c.x,...(c.t.includes('Month')&&!c.x.includes('month')&&c.g!=='Attendance'?['month']:[])].map(k=>k==='month'?`<div><label class="l">Month</label><input class="in" value="${esc(g.v.month||mlabel(g.m))}" oninput="U.cg.v.month=this.value;A.cgPrev()"></div>`:`<div class="${k==='reason'?'full':''}"><label class="l">${XF[k]}</label><input class="in" value="${esc(g.v[k]||'')}" oninput="U.cg.v['${k}']=this.value;A.cgPrev()"></div>`).join('')}
+  <div class="full"><label class="l">Class</label><select class="in" onchange="U.cg.sel=[];A.fr('cg','c',this.value)">${classOpts().map(([a,b])=>`<option value="${a}" ${g.c===a?'selected':''}>${esc(b)}</option>`).join('')}</select></div></div>
+  <div class="row mt2"><b>Students</b><span class="sp"></span><button class="btn sm" onclick="A.cgAll(true)">Sab</button><button class="btn sm" onclick="A.cgAll(false)">Clear</button></div>
+  <div style="max-height:230px;overflow:auto;margin-top:8px">${sts.map(s=>`<label class="row" style="padding:6px 4px;cursor:pointer"><input type="checkbox" ${g.sel.includes(s.id)?'checked':''} onchange="A.cgSel('${s.id}',this.checked)"> ${esc(s.name)} <span class="mu">(${esc(s.father)})</span></label>`).join('')||'<p class="mu">Class mein students nahi</p>'}</div>
+  <button class="btn p mt" style="width:100%" onclick="A.cgPrint()">${ic('print','sm')} Print / Save PDF (<span id="cgn">${g.sel.length}</span>)</button></div>
+  <div><div class="cprev" id="cgp"></div></div></div>`;
+  CUR.after=()=>A.cgPrev();
+ }else if(g.tab==='auto'){
+  const ag=attAgg(monthStart(g.m),monthEnd(g.m),g.ac||null);
+  let rows=R('student').filter(s=>isActive(s)&&(!g.ac||s.class_id===g.ac)).map(s=>({s,a:ag[s.id]})).filter(x=>x.a).map(x=>({...x,p:attPct(x.a)}));
+  const rule=g.rule;
+  rows=rows.filter(x=>x.a.days>=+g.minDays&&(rule==='perfect'?(x.a.A===0&&x.a.LV===0):rule==='punctual'?(x.a.P===x.a.days):rule==='min'?x.p>=+g.thr:true));
+  if(rule==='top'){const byC={};rows.forEach(x=>(byC[x.s.class_id]=byC[x.s.class_id]||[]).push(x));rows=[];Object.values(byC).forEach(l=>{l.sort(by(x=>x.p,-1));const th=l[Math.min(+g.top,l.length)-1]?.p;rows.push(...l.filter(x=>x.p>=th&&x.p>0))})}
+  rows.sort(by(x=>x.p,-1));g._rows=rows;if(!g.asel)g.asel=rows.map(x=>x.s.id);
+  const tpl={perfect:'att-perfect',min:'att-excellent',punctual:'att-punctual',top:'att-best'}[rule];
+  body=`<div class="card"><p class="mu">Attendance ke data se khud eligible bachay nikal kar certificates ban jate hain. Sirf <b>Generate</b> dabayein.</p><div class="row mt2"><input type="month" class="in" style="width:170px" value="${g.m}" onchange="U.cg.asel=null;A.fr('cg','m',this.value)">
+  <select class="in" style="width:190px" onchange="U.cg.asel=null;A.fr('cg','ac',this.value)"><option value="">All classes</option>${classOpts().map(([a,b])=>`<option value="${a}" ${g.ac===a?'selected':''}>${esc(b)}</option>`).join('')}</select>
+  <select class="in" style="width:260px" onchange="U.cg.asel=null;A.fr('cg','rule',this.value)">${[['perfect','Perfect attendance (koi absent/leave nahi)'],['punctual','Punctual (hamesha time par present)'],['min','Attendance % se zyada'],['top','Class ke top attendance']].map(([k,l])=>`<option value="${k}" ${rule===k?'selected':''}>${l}</option>`).join('')}</select>
+  ${rule==='min'?`<input type="number" class="in" style="width:110px" value="${g.thr}" onchange="U.cg.asel=null;A.fr('cg','thr',this.value)" title="Minimum %">`:''}${rule==='top'?`<input type="number" class="in" style="width:110px" value="${g.top}" onchange="U.cg.asel=null;A.fr('cg','top',this.value)" title="Top N">`:''}
+  <input type="number" class="in" style="width:130px" value="${g.minDays}" onchange="U.cg.asel=null;A.fr('cg','minDays',this.value)" title="Kam az kam attendance din"><span class="mu">min din</span>
+  <select class="in" style="width:130px" onchange="A.fr('cg','style',this.value)">${[['1','Gold'],['2','Theme'],['3','Emerald'],['4','Modern']].map(([k,l])=>`<option value="${k}" ${g.style===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+  <div class="row mt"><b>${rows.length}</b> eligible students <span class="sp"></span><button class="btn g" onclick="A.autoWA()">${ic('wa','sm')} WhatsApp mubarakbaad</button><button class="btn p" onclick="A.autoPrint('${tpl}')">${ic('award','sm')} Generate ${(g.asel||[]).length} Certificates</button></div>
+  <div class="mt2">${table([{h:'',f:x=>`<input type="checkbox" ${g.asel.includes(x.s.id)?'checked':''} onchange="A.autoSel('${x.s.id}',this.checked)">`},{h:'Student',f:x=>`<b>${esc(x.s.name)}</b>`},{h:'Class',f:x=>esc(clsName(x.s.class_id))},{h:'Days',f:x=>x.a.days},{h:'P',f:x=>x.a.P},{h:'A',f:x=>x.a.A},{h:'L',f:x=>x.a.L},{h:'LV',f:x=>x.a.LV},{h:'%',f:x=>`<b style="color:${pcol(x.p)}">${x.p.toFixed(0)}%</b>`}],rows,'Is mahine koi bachha eligible nahi (ya attendance nahi lagi)')}</div>`;
+ }else{
+  body=table([{h:'Serial',f:r=>`<b>${esc(r.serial)}</b>`},{h:'Date',f:r=>fdate(r.date)},{h:'Student',f:r=>esc(stuName(r.student_id))},{h:'Certificate',f:r=>esc(r.title)},{h:'',c:'r',f:r=>`<button class="btn sm sq" onclick="A.certRe('${r.id}')">${ic('print','sm')}</button> <button class="btn sm sq d" onclick="A.certDel('${r.id}')">${ic('trash','sm')}</button>`}],R('certificate').slice().sort(by(r=>r.n,-1)),'Abhi koi certificate issue nahi hua')}
+ return `<div class="ph"><div><h1>Certificates</h1><p>${CERTS.length} templates: attendance, character, sports, academic, Islamic aur official</p></div></div>${tabs}${body}`};
+A.cgVars=(c,s)=>{const g=U.cg;return {...(c.g==='Attendance'?attVars(s,g.m):{}),...(c.t.includes('Month')&&!g.v.month?{month:mlabel(g.m)}:{}),...g.v}};
+A.cgPrev=()=>{const g=U.cg,el=$('#cgp');if(!el)return;const c=CERTS.find(x=>x.id===g.tpl),s=byId('student',g.sel[0])||R('student').find(x=>x.class_id===g.c);$('#cgn')&&($('#cgn').textContent=g.sel.length);
+ el.innerHTML=s?certHTML(c,s,A.cgVars(c,s),g.style,'PREVIEW',g.date):'<div class="emp">Student chunein</div>'};
+A.cgSel=(id,on)=>{const g=U.cg;g.sel=on?[...new Set([...g.sel,id])]:g.sel.filter(x=>x!==id);A.cgPrev()};
+A.cgAll=on=>{const g=U.cg;g.sel=on?R('student').filter(s=>s.class_id===g.c&&isActive(s)).map(s=>s.id):[];go(true)};
+A.cgPrint=async()=>{const g=U.cg;if(!g.sel.length)return toast('Pehle students chunein','wa');const c=CERTS.find(x=>x.id===g.tpl);
+ const miss=c.x.filter(k=>!['month'].includes(k)&&!g.v[k]&&['position','event','exam','nextclass','course','sport','reason','lastDate'].includes(k));
+ if(miss.length)return toast('Ye fields bharein: '+miss.map(k=>XF[k]).join(', '),'wa');
+ const html=await certIssue(g.sel.map(id=>{const s=byId('student',id);return {s,c,v:A.cgVars(c,s),style:g.style}}));printHTML(html,true)};
+A.autoSel=(id,on)=>{const g=U.cg;g.asel=on?[...new Set([...g.asel,id])]:g.asel.filter(x=>x!==id);go(true)};
+A.autoPrint=async tid=>{const g=U.cg,c=CERTS.find(x=>x.id===tid);const list=g._rows.filter(x=>g.asel.includes(x.s.id));if(!list.length)return toast('Koi student select nahi','wa');
+ const html=await certIssue(list.map(x=>({s:x.s,c,v:attVars(x.s,g.m),style:g.style})));printHTML(html,true)};
+A.autoWA=()=>{const g=U.cg;waQueue(g._rows.filter(x=>g.asel.includes(x.s.id)).map(x=>({phone:x.s.phone||famPhone(x.s.family_no),label:x.s.name,text:`Assalam o Alaikum ${x.s.father}, ${S.cfg.schoolName}: Mubarak ho! ${x.s.name} ne ${mlabel(g.m)} mein ${x.p.toFixed(0)}% attendance ke saath shandar karkardagi dikhai. Un ke liye certificate tayyar hai.`})))};
+A.certRe=id=>{const r=byId('certificate',id),s=byId('student',r.student_id),c=CERTS.find(x=>x.id===r.tpl);if(!s||!c)return toast('Student ya template nahi mila','er');printHTML(certHTML(c,s,r.meta||{},U.cg.style||'1',r.serial,r.date),true)};
+A.certDel=id=>confirmM('Log se hata dein?',async()=>{await del('certificate',id);go(true)},'Delete');
+</script>
+<script>
+/* ================= SETTINGS ================= */
+PG['set-profile']=()=>{const c=S.cfg;return `<div class="ph"><div><h1>School Profile</h1><p>Naam, logo aur rabta ki details (receipts aur certificates par aati hain)</p></div></div>
+ <div class="card"><form id="spf" class="fg">
+ <div><label class="l">School Name</label><input class="in" name="schoolName" value="${esc(c.schoolName)}"></div><div><label class="l">Phone</label><input class="in" name="phone" value="${esc(c.phone)}"></div>
+ <div><label class="l">Email</label><input class="in" name="email" value="${esc(c.email)}"></div><div><label class="l">Academic Year</label><input class="in" name="year" value="${esc(c.year)}"></div>
+ <div><label class="l">Session</label><input class="in" name="session" value="${esc(c.session)}"></div><div><label class="l">Currency</label><input class="in" name="currency" value="${esc(c.currency)}"></div>
+ <div><label class="l">Country code (WhatsApp)</label><input class="in" name="cc" value="${esc(c.cc)}"></div><div><label class="l">Fee due day (har mahine)</label><input class="in" name="dueDay" type="number" value="${esc(c.dueDay)}"></div>
+ <div class="full"><label class="l">Address</label><textarea class="in" name="address">${esc(c.address)}</textarea></div>
+ <div class="full"><label class="l">Voucher note</label><input class="in" name="voucherNote" value="${esc(c.voucherNote)}"></div>
+ <div class="full"><label class="l">Logo</label><div class="row"><div class="logo" id="lgp">${c.logo?`<img src="${esc(c.logo)}">`:ic('cap','lg')}</div><input type="file" accept="image/*" id="lgf">${c.logo?`<button type="button" class="btn sm d" onclick="A.logoDel()">Remove</button>`:''}</div></div></form>
+ ${W('settings')?`<button class="btn p mt" onclick="A.profSave()">${ic('check','sm')} Save</button>`:''}</div>`};
+A.profSave=async()=>{const o=readForm($('#spf'),['schoolName','phone','email','year','session','currency','cc','dueDay','address','voucherNote'].map(k=>({k})));Object.assign(S.cfg,o);await saveCfg();$('#sbName').textContent=S.cfg.schoolName;$('#acy').innerHTML=`<b>Academic Year ${esc(S.cfg.year)}</b>Session: ${esc(S.cfg.session)}`;toast('Save ho gaya')};
+document.addEventListener('change',e=>{if(e.target.id!=='lgf')return;const f=e.target.files[0];if(!f)return;
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=async()=>{const s=Math.min(1,256/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=im.width*s;cv.height=im.height*s;cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);S.cfg.logo=cv.toDataURL('image/png');await saveCfg();$('#sbLogo').innerHTML=`<img src="${S.cfg.logo}">`;go(true);toast('Logo lag gaya')};im.src=r.result};r.readAsDataURL(f)});
+A.logoDel=async()=>{S.cfg.logo='';await saveCfg();$('#sbLogo').innerHTML=ic('cap','lg');go(true)};
+PG['set-methods']=()=>`<div class="ph"><div><h1>Payment Methods</h1><p>Voucher par account details bhi chhap jati hain</p></div><span class="sp"></span>${W('settings')?`<button class="btn p" onclick="A.pmSave()">Save</button>`:''}</div><div class="card" id="pm">${S.cfg.methods.map((m,i)=>`<div class="row" style="margin-bottom:10px"><input class="in" style="width:200px" data-i="${i}" data-k="name" value="${esc(m.name)}"><input class="in sp" data-i="${i}" data-k="details" placeholder="Account / details" value="${esc(m.details)}"><button class="btn sm sq d" onclick="A.pmDel(${i})">${ic('trash','sm')}</button></div>`).join('')}<button class="btn sm" onclick="A.pmAdd()">+ Method add</button></div>`;
+A.pmRead=()=>{const a=[];$$('#pm .row').forEach(r=>{const n=$('[data-k=name]',r)?.value.trim();if(n)a.push({name:n,details:$('[data-k=details]',r).value.trim()})});return a};
+A.pmAdd=()=>{S.cfg.methods=[...A.pmRead(),{name:'',details:''}];go(true)};A.pmDel=i=>{const a=A.pmRead();const k=[];$$('#pm .row').forEach((r,j)=>{if(j!==i)k.push(j)});S.cfg.methods=a;go(true)};
+A.pmSave=async()=>{S.cfg.methods=A.pmRead();await saveCfg();go(true);toast('Save ho gaya')};
+PG['set-wa']=()=>{const w=S.cfg.wa;return `<div class="ph"><div><h1>WhatsApp Settings</h1><p>Messages ke templates</p></div><span class="sp"></span>${W('settings')?`<button class="btn p" onclick="A.waSave()">Save</button>`:''}</div>
+ <div class="card"><div class="demo" style="margin-top:0">Hum WhatsApp ka official link (wa.me) kholte hain, is liye message aap ke apne WhatsApp se jata hai. Bilkul automatic (bina click) bhejne ke liye WhatsApp Business API / third-party service chahiye hoti hai.</div>
+ <p class="mu">Variables: {school} {father} {name} {class} {date} {status} {family} {amount} {receipt}</p>
+ ${[['absent','Absent / Late alert'],['fee','Fee reminder'],['receipt','Fee receipt']].map(([k,l])=>`<label class="l mt">${l}</label><textarea class="in" id="wa_${k}">${esc(w[k])}</textarea>`).join('')}</div>`};
+A.waSave=async()=>{['absent','fee','receipt'].forEach(k=>S.cfg.wa[k]=$('#wa_'+k).value);await saveCfg();toast('Save ho gaya')};
+const COLORS=['#2563eb','#0ea5e9','#0d9488','#16a34a','#65a30d','#d97706','#ea580c','#dc2626','#db2777','#9333ea','#4f46e5','#334155'];
+PG['set-theme']=()=>{const t=S.cfg.theme,c=W('settings');const tg=(k,l,h)=>`<div class="row" style="justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--bd)"><div><b>${l}</b><div class="mu" style="font-size:12.5px">${h}</div></div><div class="tg ${t[k]?'on':''}" ${c?`onclick="A.thm('${k}',${!t[k]})"`:''}></div></div>`;
+ return `<div class="ph"><div><h1>Theme & Appearance</h1><p>Apne school ka rang aur look chunein (sirf aap ke school par lagta hai)</p></div></div><div class="g2"><div class="card"><h3>Main colour</h3><div class="row mt2">${COLORS.map(x=>`<div class="sw ${t.color===x?'on':''}" style="background:${x}" ${c?`onclick="A.thm('color','${x}')"`:''}></div>`).join('')}</div><div class="row mt"><label class="l" style="margin:0">Custom</label><input type="color" value="${t.color}" ${c?`onchange="A.thm('color',this.value)"`:''} style="width:60px;height:38px;border:0;background:none"></div>
+ <h3 class="mt">Corner roundness</h3><input type="range" min="4" max="28" value="${t.radius}" style="width:100%" ${c?`onchange="A.thm('radius',+this.value)"`:''}></div>
+ <div class="card"><h3>Effects</h3>${tg('dark','Dark mode (default)','Naye users ke liye default; top bar ke chand/sooraj se har koi apne liye badal sakta hai')}${tg('fx3d','3D tilt effects','Cards par mouse ke saath 3D hilna')}${tg('anim','Animations','Band karne se purane computers par speed barh jati hai')}</div></div>
+ <div class="card mt"><h3>Preview</h3><div class="row mt2"><button class="btn p">Primary</button><span class="b in">Badge</span><span class="b ok">Paid</span><span class="b er">Unpaid</span><div class="bar" style="width:200px"><i style="width:65%"></i></div></div></div>`};
+A.thm=async(k,v)=>{S.cfg.theme={...S.cfg.theme,[k]:v};if(k==='dark')localStorage.removeItem('sms_dark');applyTheme();await saveCfg();go(true)};
+PG['set-backup']=()=>`<div class="ph"><div><h1>Backup & Export</h1><p>Apne school ka poora data download ya wapas load karein</p></div></div><div class="g2">
+ <div class="card"><h3>Backup download (JSON)</h3><p class="mu mt2">Saare students, fees, attendance, sab kuch ek file mein.</p><button class="btn p mt" onclick="A.bk()">${ic('dl','sm')} Download Backup</button></div>
+ <div class="card"><h3>Restore</h3><p class="mu mt2">Pehle ka backup is school mein wapas daalein (naye records add honge).</p><input type="file" accept=".json" id="bkf" class="mt2">${W('settings')?`<button class="btn mt" onclick="A.restore()">${ic('ul','sm')} Restore</button>`:''}</div>
+ <div class="card"><h3>Students CSV</h3><button class="btn mt2" onclick="A.stuCsv()">${ic('dl','sm')} Export Students</button></div>
+ <div class="card"><h3>Fees CSV</h3><button class="btn mt2" onclick="A.feeCsv()">${ic('dl','sm')} Export Payments</button></div></div>`;
+A.bk=()=>{const o={school:S.cfg.schoolName,at:new Date().toISOString(),records:Object.entries(S.rec).flatMap(([t,a])=>a.map(({id,_t,_c,...d})=>({type:t,data:d})))};fileDown(`backup-${ymd()}.json`,JSON.stringify(o))};
+A.restore=()=>{const f=$('#bkf').files[0];if(!f)return toast('Backup file chunein','wa');const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.records)throw 0;confirmM(`${o.records.length} records add honge. Pakka?`,async()=>{const rec=o.records.filter(x=>x.type!=='settings');for(const t of [...new Set(rec.map(x=>x.type))])await saveMany(t,rec.filter(x=>x.type===t).map(x=>x.data));toast('Restore ho gaya');go(true)})}catch(e){toast('Ye sahi backup file nahi','er')}};r.readAsText(f)};
+A.stuCsv=()=>csvDown('students.csv',[['Reg','Name','Father','Family','Class','Phone','Fee','Status'],...R('student').map(s=>[s.reg,s.name,s.father,s.family_no,clsName(s.class_id),s.phone,s.fee,s.status])]);
+A.feeCsv=()=>csvDown('payments.csv',[['Receipt','Date','Family','Method','Total','Refunded'],...R('payment').map(p=>[p.receipt_no,p.date,p.family_no,p.method,p.total,p.refunded?'yes':''])]);
+
+/* ================= USERS ================= */
+const ROLENAME={admin:'School Admin',teacher:'Teacher',accountant:'Accountant'};
+PG.users=()=>{U.uu=null;db.users(S.sid).then(l=>{U.uu=l;const e=$('#utb');if(e&&CUR.page==='users')e.innerHTML=usersTable()}).catch(e=>toast(e.message,'er'));return `<div class="ph"><div><h1>Users & Permissions</h1><p>Har role sirf apna kaam kar sakta hai</p></div><span class="sp"></span><button class="btn p" onclick="A.userAdd()">${ic('plus','sm')} Add User</button></div>
+ <div class="card"><div class="g3" style="gap:12px">${[['School Admin','Sab kuch: students, fees, settings, users'],['Teacher','Sirf attendance, homework aur marks entry. Fees nahi dekh sakta'],['Accountant','Sirf fees: invoices, receipts, refunds. Attendance edit nahi kar sakta']].map(x=>`<div class="kid"><b>${x[0]}</b><div class="mu" style="font-size:13px">${x[1]}</div></div>`).join('')}</div></div><div class="mt" id="utb"><div class="emp">Loading...</div></div>`};
+function usersTable(){const l=U.uu;if(!l)return '<div class="emp">Loading...</div>';return table([{h:'Name',f:u=>`<b>${esc(u.name||'')}</b>`},{h:'Email',f:u=>esc(u.email)},{h:'Role',f:u=>badge(ROLENAME[u.role]||u.role)},{h:'Status',f:u=>badge(u.active===false?'Disabled':'Active',u.active===false?'er':'ok')},{h:'',c:'r',f:u=>u.id===S.profile.id?'<span class="mu">(aap)</span>':`<button class="btn sm" onclick="A.userTog('${u.id}')">${u.active===false?'Enable':'Disable'}</button> ${!LIVE?`<button class="btn sm sq" title="Password" onclick="A.userPw('${u.id}')">${ic('key','sm')}</button> `:''}<button class="btn sm sq d" onclick="A.userDel('${u.id}')">${ic('trash','sm')}</button>`}],l)}
+A.userAdd=()=>formModal({title:'Add User',fields:[{k:'name',l:'Name',req:1},{k:'role',l:'Role',t:'select',o:[['teacher','Teacher'],['accountant','Accountant'],['admin','School Admin']],noblank:1},{k:'email',l:'Email',t:'email',req:1},{k:'password',l:'Password',req:1,h:'Kam az kam 6 characters'}],label:'Create',onSave:async v=>{if(v.password.length<6)throw new Error('Password kam az kam 6 characters');await db.addUser({...v,school_id:S.sid});U.uu=await db.users(S.sid);$('#utb').innerHTML=usersTable();toast('User ban gaya. Email aur password us ko de dein')}});
+A.userTog=async id=>{const u=U.uu.find(x=>x.id===id);await db.updUser(id,{active:u.active===false});U.uu=await db.users(S.sid);$('#utb').innerHTML=usersTable()};
+A.userPw=id=>formModal({title:'Naya password',fields:[{k:'password',l:'Password',req:1}],onSave:async v=>{await db.updUser(id,{password:v.password});toast('Password badal gaya')}});
+A.userDel=id=>confirmM('User delete karna hai?',async()=>{await db.delUser(id);U.uu=await db.users(S.sid);$('#utb').innerHTML=usersTable()},'Delete');
+
+/* ================= SCHOOLS (Super Admin) ================= */
+PG.schools=()=>{
+ U.schools=null;U.sUsers=null;
+ Promise.all([db.schools(),db.users(null)]).then(([s,u])=>{U.schools=s;U.sUsers=u;const e=$('#scw');if(e&&CUR.page==='schools')e.innerHTML=schoolsHTML()}).catch(e=>toast(e.message,'er'));
+ return `<div class="ph"><div><h1>Schools</h1><p>Har school ko add karein, us ka alag dashboard aur login banayein</p></div><span class="sp"></span><button class="btn p" onclick="A.schoolAdd()">${ic('plus','sm')} Add School</button></div>${LIVE?'':`<div class="demo" style="margin-top:0">Demo mode: data sirf is browser mein hai. Asli multi-school ke liye file ke shuru mein Supabase URL aur key daalein.</div>`}<div id="scw"><div class="emp">Loading...</div></div>`};
+function schoolsHTML(){const sc=U.schools;if(!sc.length)return '<div class="card emp">Abhi koi school nahi. "Add School" dabayein.</div>';
+ return `<div class="g3 stg">${sc.map(s=>{const us=(U.sUsers||[]).filter(u=>u.school_id===s.id),ad=us.find(u=>u.role==='admin');return `<div class="card tilt"><div class="row"><div class="logo" style="width:44px;height:44px">${ic('school')}</div><div style="min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</b><span class="mu" style="font-size:12.5px">${esc(s.email||'')}</span></div></div>
+ <div class="row mt2">${badge(s.status==='suspended'?'Suspended':'Active',s.status==='suspended'?'er':'ok')}<span class="mu">${us.length} users</span></div><div class="mu mt2" style="font-size:12.5px">Admin login: <b style="color:var(--tx)">${esc(ad?.email||'-')}</b></div>
+ <div class="row mt"><button class="btn p sm" onclick="A.open('${s.id}')">${ic('eye','sm')} Dashboard kholo</button><button class="btn sm" onclick="A.schoolTog('${s.id}')">${s.status==='suspended'?'Activate':'Suspend'}</button><button class="btn sm sq d" onclick="A.schoolDel('${s.id}')">${ic('trash','sm')}</button></div></div>`}).join('')}</div>`}
+A.schoolAdd=()=>formModal({title:'Naya School Add Karein',fields:[{k:'name',l:'School Name',req:1,w:'full'},{k:'email',l:'School Email (login email)',t:'email',req:1,h:'Isi email se school admin login karega'},{k:'password',l:'Password',req:1,h:'Ye password school ko de dein'},{k:'phone',l:'Phone'},{k:'admin_name',l:'Admin ka naam'}],label:'School Banayein',onSave:async v=>{
+ if(v.password.length<6)throw new Error('Password kam az kam 6 characters');
+ const sc=await db.addSchool({name:v.name,email:v.email,phone:v.phone||''});
+ try{await db.addUser({email:v.email,password:v.password,role:'admin',name:v.admin_name||v.name,school_id:sc.id})}catch(e){await db.delSchool(sc.id);throw e}
+ U.schools=await db.schools();U.sUsers=await db.users(null);$('#scw').innerHTML=schoolsHTML();
+ setTimeout(()=>modal('School ban gaya',`<p>Ye details school ko de dein:</p><div class="card mt2" style="background:var(--ps)"><div class="kv"><span>Website</span><b>${esc(location.href.split('#')[0])}</b><span>Email</span><b>${esc(v.email)}</b><span>Password</span><b>${esc(v.password)}</b></div></div>`,{foot:`<button class="btn" onclick="navigator.clipboard.writeText('Link: ${esc(location.href.split('#')[0])}\\nEmail: ${esc(v.email)}\\nPassword: ${esc(v.password)}');toast('Copy ho gaya')">${ic('copy','sm')} Copy</button><button class="btn p" onclick="closeM()">OK</button>`}),80)}});
+A.schoolTog=async id=>{const s=U.schools.find(x=>x.id===id);await db.updSchool(id,{status:s.status==='suspended'?'active':'suspended'});U.schools=await db.schools();$('#scw').innerHTML=schoolsHTML()};
+A.schoolDel=id=>confirmM('Is school ka POORA data aur logins delete ho jayenge. Pakka?',async()=>{await db.delSchool(id);U.schools=await db.schools();U.sUsers=await db.users(null);$('#scw').innerHTML=schoolsHTML()},'Haan, delete');
+
+/* ================= boot ================= */
+(async()=>{
+ try{
+  $('#thm').innerHTML=ic('moon');
+  if(LIVE){SDB.init()}else LDB.init();
+  const p=await db.session();
+  $('#boot').classList.add('hide');
+  if(p){try{await start(p)}catch(e){showLogin(e.message)}}else showLogin();
+ }catch(e){console.error(e);$('#boot').classList.add('hide');showLogin('Start nahi hua: '+e.message)}
+})();
+</script>
+</body>
+</html>
